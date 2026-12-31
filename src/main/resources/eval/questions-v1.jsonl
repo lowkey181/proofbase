@@ -1,0 +1,93 @@
+{"id": "q001", "version": "v1", "query": "员工的标准工作时间是几点到几点？", "expected_doc_ids": ["policy.md"], "expected_snippet": "工作时间为每周一至周五 9:00 至 18:00", "category": "SEMANTIC", "note": ""}
+{"id": "q002", "version": "v1", "query": "司龄1至3年的员工每年有几天年假？", "expected_doc_ids": ["policy.md"], "expected_snippet": "司龄1至3年每年5天", "category": "SEMANTIC", "note": ""}
+{"id": "q003", "version": "v1", "query": "年假需要提前几个工作日申请？", "expected_doc_ids": ["policy.md"], "expected_snippet": "年假需提前3个工作日在OA系统提交申请", "category": "SEMANTIC", "note": ""}
+{"id": "q004", "version": "v1", "query": "全年累计病假不能超过多少天？", "expected_doc_ids": ["policy.md"], "expected_snippet": "全年累计病假不超过15天", "category": "SEMANTIC", "note": ""}
+{"id": "q005", "version": "v1", "query": "突发疾病来不及提前请假时怎么处理？", "expected_doc_ids": ["policy.md"], "expected_snippet": "例外：因突发疾病或直系亲属重大疾病需要紧急处理的", "category": "SEMANTIC", "note": ""}
+{"id": "q006", "version": "v1", "query": "周末加班的调休需要在多久内使用完？", "expected_doc_ids": ["policy.md"], "expected_snippet": "调休需在加班之日起3个月内使用完毕", "category": "SEMANTIC", "note": ""}
+{"id": "q007", "version": "v1", "query": "一线城市出差住宿费每晚限额是多少？", "expected_doc_ids": ["policy.md"], "expected_snippet": "一线城市每晚不超过600元", "category": "SEMANTIC", "note": ""}
+{"id": "q008", "version": "v1", "query": "出差单程超过6小时可以乘坐什么座位？", "expected_doc_ids": ["policy.md"], "expected_snippet": "单程超过6小时可乘坐高铁一等座", "category": "SEMANTIC", "note": ""}
+{"id": "q009", "version": "v1", "query": "报销单据需要在费用发生后多少天内提交？", "expected_doc_ids": ["policy.md", "scan_lowres.pdf"], "expected_snippet": "报销单据需在费用发生后", "category": "SEMANTIC", "note": ""}
+{"id": "q010", "version": "v1", "query": "报销时限例外条款下最长不得超过多少天？", "expected_doc_ids": ["policy.md"], "expected_snippet": "最长不得超过费用发生后120天", "category": "SEMANTIC", "note": ""}
+{"id": "q011", "version": "v1", "query": "业务招待费的人均标准是多少？", "expected_doc_ids": ["policy.md"], "expected_snippet": "人均标准不超过200元", "category": "SEMANTIC", "note": ""}
+{"id": "q012", "version": "v1", "query": "单笔采购金额在1万元至5万元由谁审批？", "expected_doc_ids": ["policy.md"], "expected_snippet": "1万元至5万元由分管副总裁审批", "category": "SEMANTIC", "note": ""}
+{"id": "q013", "version": "v1", "query": "新供应商准入需要经过哪些部门评审？", "expected_doc_ids": ["policy.md"], "expected_snippet": "经采购部、法务部与财务部三方评审通过后纳入合格供应商名录", "category": "SEMANTIC", "note": ""}
+{"id": "q014", "version": "v1", "query": "单份合同金额超过50万元还需要附什么文件？", "expected_doc_ids": ["policy.md"], "expected_snippet": "单份合同金额超过50万元需同时附董事会决议", "category": "SEMANTIC", "note": ""}
+{"id": "q015", "version": "v1", "query": "员工密码长度和更换周期有什么要求？", "expected_doc_ids": ["policy.md"], "expected_snippet": "密码长度不少于12位并包含大小写字母、数字与特殊字符", "category": "SEMANTIC", "note": ""}
+{"id": "q016", "version": "v1", "query": "核心数据导出需要谁审批？", "expected_doc_ids": ["policy.md"], "expected_snippet": "核心数据导出需经数据安全委员会审批", "category": "SEMANTIC", "note": ""}
+{"id": "q017", "version": "v1", "query": "发现数据泄露后应在多长时间内报告信息安全部？", "expected_doc_ids": ["policy.md"], "expected_snippet": "发现人应在1小时内报告信息安全部", "category": "SEMANTIC", "note": ""}
+{"id": "q018", "version": "v1", "query": "错误码 INGEST_EMPTY_FILE 表示什么含义？", "expected_doc_ids": ["policy.md", "manual.pdf"], "expected_snippet": "INGEST_EMPTY_FILE", "category": "KEYWORD", "note": ""}
+{"id": "q019", "version": "v1", "query": "错误码 AUTH_FORBIDDEN 代表什么问题？", "expected_doc_ids": ["policy.md"], "expected_snippet": "AUTH_FORBIDDEN 表示无权访问", "category": "KEYWORD", "note": ""}
+{"id": "q020", "version": "v1", "query": "人力资源部服务热线电话是多少？", "expected_doc_ids": ["policy.md"], "expected_snippet": "400-820-2026", "category": "KEYWORD", "note": ""}
+{"id": "q021", "version": "v1", "query": "知识库平台默认的单文件大小上限和页数上限是多少？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "50MB 的单文件大小上限与 500 页的单文件页数上限", "category": "SEMANTIC", "note": ""}
+{"id": "q022", "version": "v1", "query": "平台内置支持哪六类解析器？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "Markdown、PDF、HTML、纯文本、CSV 与 Excel 六类解析器", "category": "SEMANTIC", "note": ""}
+{"id": "q023", "version": "v1", "query": "解析校验关卡中每页最少有效字符数默认是多少？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "每页最少有效字符数为 20", "category": "SEMANTIC", "note": ""}
+{"id": "q024", "version": "v1", "query": "解析校验的空白页占比上限是多少？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "空白页占比上限为 30%", "category": "SEMANTIC", "note": ""}
+{"id": "q025", "version": "v1", "query": "OCR 混淆率是如何计算的？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "混淆率按 1 减去正确识别字符数除以标注样本应有字符数计算", "category": "SEMANTIC", "note": ""}
+{"id": "q026", "version": "v1", "query": "每个 chunk 的切分策略版本记录在哪个字段？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "每个 chunk 都会写入 strategy_version", "category": "KEYWORD", "note": ""}
+{"id": "q027", "version": "v1", "query": "一次构建依次执行哪六个阶段？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "PARSE、CHUNK、EMBED、INDEX、GRAPH、EVAL 六个阶段", "category": "SEMANTIC", "note": ""}
+{"id": "q028", "version": "v1", "query": "构建互斥是通过什么机制实现的？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "构建互斥使用 PostgreSQL advisory lock 实现", "category": "SEMANTIC", "note": ""}
+{"id": "q029", "version": "v1", "query": "同一知识空间已有构建进行中时新请求返回什么错误码？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "409 BUILD_LOCKED", "category": "KEYWORD", "note": ""}
+{"id": "q030", "version": "v1", "query": "回滚操作会如何修改 deployment 记录？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "回滚会新建一条指向历史快照的 ACTIVE deployment 记录", "category": "SEMANTIC", "note": ""}
+{"id": "q031", "version": "v1", "query": "灰度发布的路由规则是什么？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "灰度发布按 hash(actor_id + kb_id) % 100 小于 gray_ratio 路由", "category": "SEMANTIC", "note": ""}
+{"id": "q032", "version": "v1", "query": "RRF 融合每路贡献的分数公式和 k 的默认值是什么？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "每路贡献 1/(k+rank)，k 默认 60", "category": "SEMANTIC", "note": ""}
+{"id": "q033", "version": "v1", "query": "精排的输入数量和最终返回条数分别是多少？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "精排输入 Top-N 为 50，最终返回 Top-K 为 5", "category": "SEMANTIC", "note": ""}
+{"id": "q034", "version": "v1", "query": "单路召回的默认超时时间是多少毫秒？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "单路召回超时时间为 2000 毫秒", "category": "KEYWORD", "note": ""}
+{"id": "q035", "version": "v1", "query": "查询级缓存的 TTL 默认是多少秒？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "查询级缓存 TTL 为 300 秒", "category": "KEYWORD", "note": ""}
+{"id": "q036", "version": "v1", "query": "多轮会话超过多少 token 会触发上下文压缩？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "多轮会话超过 8000 token 上下文阈值时", "category": "KEYWORD", "note": ""}
+{"id": "q037", "version": "v1", "query": "POST /api/search 的 P99 延迟目标是多少？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "POST /api/search P99 不超过 1.5 秒", "category": "KEYWORD", "note": ""}
+{"id": "q038", "version": "v1", "query": "评测闸门默认的 Recall@K 阈值是多少？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "Recall@K 不低于 0.80", "category": "KEYWORD", "note": ""}
+{"id": "q039", "version": "v1", "query": "图谱跳数上限默认是多少？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "图谱跳数上限默认 3", "category": "KEYWORD", "note": ""}
+{"id": "q040", "version": "v1", "query": "指标端点暴露了哪个索引延迟指标？", "expected_doc_ids": ["manual.pdf"], "expected_snippet": "index_lag_seconds", "category": "KEYWORD", "note": ""}
+{"id": "q041", "version": "v1", "query": "同一 owner 下创建重名知识空间会返回什么结果？", "expected_doc_ids": ["guide.html"], "expected_snippet": "同一 owner 下知识空间名称必须唯一", "category": "SEMANTIC", "note": ""}
+{"id": "q042", "version": "v1", "query": "知识空间 owner 默认拥有什么权限？", "expected_doc_ids": ["guide.html"], "expected_snippet": "owner 自动拥有 ADMIN 权限", "category": "SEMANTIC", "note": ""}
+{"id": "q043", "version": "v1", "query": "ACL 的唯一数据源是哪张表？", "expected_doc_ids": ["guide.html"], "expected_snippet": "ACL 的唯一数据源是 acl_entry 表", "category": "KEYWORD", "note": ""}
+{"id": "q044", "version": "v1", "query": "知识空间与文档的权限是如何合并判定的？", "expected_doc_ids": ["guide.html"], "expected_snippet": "有效权限由 KB 级与文档级 ACL 合并判定", "category": "SEMANTIC", "note": ""}
+{"id": "q045", "version": "v1", "query": "没有任何 ACL 条目的资源对谁可见？", "expected_doc_ids": ["guide.html"], "expected_snippet": "没有任何 ACL 条目的资源仅 owner 与 ADMIN 可见", "category": "SEMANTIC", "note": ""}
+{"id": "q046", "version": "v1", "query": "上传文档新版本时 revision 从什么状态起步？", "expected_doc_ids": ["guide.html"], "expected_snippet": "从 DRAFT 起步", "category": "SEMANTIC", "note": ""}
+{"id": "q047", "version": "v1", "query": "active_revision_id 在什么时候切换？", "expected_doc_ids": ["guide.html"], "expected_snippet": "只有构建成功后才会通过 CAS 切换 active_revision_id", "category": "SEMANTIC", "note": ""}
+{"id": "q048", "version": "v1", "query": "文档删除是物理删除吗？", "expected_doc_ids": ["guide.html"], "expected_snippet": "文档删除为软删除", "category": "SEMANTIC", "note": ""}
+{"id": "q049", "version": "v1", "query": "重建单个文档会触发什么级别的构建？", "expected_doc_ids": ["guide.html"], "expected_snippet": "重建单个文档会生成新 revision 并触发知识空间级增量构建", "category": "SEMANTIC", "note": ""}
+{"id": "q050", "version": "v1", "query": "发布操作会修改什么指针和别名？", "expected_doc_ids": ["guide.html"], "expected_snippet": "发布只切换 deployment 指针与索引别名 kb_{kb_id}_active", "category": "SEMANTIC", "note": ""}
+{"id": "q051", "version": "v1", "query": "灰度期触发阈值后 deployment 会变成什么状态？", "expected_doc_ids": ["guide.html"], "expected_snippet": "任一指标触发配置阈值时 deployment 自动转为 PAUSED", "category": "SEMANTIC", "note": ""}
+{"id": "q052", "version": "v1", "query": "审计日志包含哪些关键字段？", "expected_doc_ids": ["guide.html"], "expected_snippet": "字段包括 doc_id、change_type、timestamp、operator、result、error_message 与 trace_id", "category": "SEMANTIC", "note": ""}
+{"id": "q053", "version": "v1", "query": "人工复核队列包含哪三类任务？", "expected_doc_ids": ["guide.html"], "expected_snippet": "人工复核队列包含三类任务：PARSE_FAIL（解析失败）、ENTITY_MERGE（实体合并）与 GRAPH_RELATION（图谱关系）", "category": "SEMANTIC", "note": ""}
+{"id": "q054", "version": "v1", "query": "死信重投会如何处理重试计数？", "expected_doc_ids": ["guide.html"], "expected_snippet": "重投会重置重试计数并重新进入 outbox 投递流程", "category": "SEMANTIC", "note": ""}
+{"id": "q055", "version": "v1", "query": "公司发票抬头和纳税人识别号是什么？", "expected_doc_ids": ["faq.txt"], "expected_snippet": "纳税人识别号 91310000MA1K2026XX", "category": "KEYWORD", "note": ""}
+{"id": "q056", "version": "v1", "query": "报销款审批通过后多久到账？", "expected_doc_ids": ["faq.txt"], "expected_snippet": "款项一般在5个工作日内到账", "category": "SEMANTIC", "note": ""}
+{"id": "q057", "version": "v1", "query": "当年没休完的年假可以顺延到什么时候？", "expected_doc_ids": ["faq.txt"], "expected_snippet": "年假可以顺延至次年3月31日", "category": "SEMANTIC", "note": ""}
+{"id": "q058", "version": "v1", "query": "每月补卡次数不能超过几次？", "expected_doc_ids": ["faq.txt"], "expected_snippet": "每月补卡次数不超过3次", "category": "KEYWORD", "note": ""}
+{"id": "q059", "version": "v1", "query": "IT 服务台密码重置工单的响应时间是多久？", "expected_doc_ids": ["faq.txt"], "expected_snippet": "工单响应时间为2小时", "category": "SEMANTIC", "note": ""}
+{"id": "q060", "version": "v1", "query": "知识库证据不足时会返回什么话术？", "expected_doc_ids": ["faq.txt"], "expected_snippet": "证据不足，无法根据当前知识库回答该问题。", "category": "SEMANTIC", "note": ""}
+{"id": "q061", "version": "v1", "query": "文档解析失败后会生成哪类人工复核任务？", "expected_doc_ids": ["faq.txt"], "expected_snippet": "文档解析失败会生成 PARSE_FAIL 人工复核任务", "category": "SEMANTIC", "note": ""}
+{"id": "q062", "version": "v1", "query": "默认单文件大小上限是多少？", "expected_doc_ids": ["faq.txt"], "expected_snippet": "默认单文件大小上限为50MB", "category": "SEMANTIC", "note": ""}
+{"id": "q063", "version": "v1", "query": "错误码 BUILD_LOCKED 是什么意思？", "expected_doc_ids": ["policy.md", "manual.pdf", "faq.txt"], "expected_snippet": "BUILD_LOCKED", "category": "KEYWORD", "note": ""}
+{"id": "q064", "version": "v1", "query": "知识库支持哪些文件格式？", "expected_doc_ids": ["faq.txt"], "expected_snippet": "Markdown、PDF、HTML、纯文本、CSV 与 Excel 六类解析器", "category": "SEMANTIC", "note": ""}
+{"id": "q065", "version": "v1", "query": "2026-03 的活跃用户数是多少？", "expected_doc_ids": ["metrics.csv"], "expected_snippet": "活跃用户数: 1350", "category": "KEYWORD", "note": ""}
+{"id": "q066", "version": "v1", "query": "2026-12 的问答次数是多少？", "expected_doc_ids": ["metrics.csv"], "expected_snippet": "问答次数: 16400", "category": "KEYWORD", "note": ""}
+{"id": "q067", "version": "v1", "query": "2026-12 的平均延迟毫秒是多少？", "expected_doc_ids": ["metrics.csv"], "expected_snippet": "平均延迟毫秒: 980", "category": "KEYWORD", "note": ""}
+{"id": "q068", "version": "v1", "query": "2026-11 的用户满意度是多少？", "expected_doc_ids": ["metrics.csv"], "expected_snippet": "满意度: 0.96", "category": "KEYWORD", "note": ""}
+{"id": "q069", "version": "v1", "query": "2026-01 的问答次数和平均延迟分别是多少？", "expected_doc_ids": ["metrics.csv"], "expected_snippet": "问答次数: 8600", "category": "KEYWORD", "note": ""}
+{"id": "q070", "version": "v1", "query": "2025年华东软件产品线上半年收入是多少万元？", "expected_doc_ids": ["sales.xlsx"], "expected_snippet": "上半年/收入(万元): 1200", "category": "KEYWORD", "note": ""}
+{"id": "q071", "version": "v1", "query": "2025年华东软件产品线下半年成本是多少万元？", "expected_doc_ids": ["sales.xlsx"], "expected_snippet": "下半年/成本(万元): 840", "category": "KEYWORD", "note": ""}
+{"id": "q072", "version": "v1", "query": "2026年预测中华东软件全年的毛利率是多少？", "expected_doc_ids": ["sales.xlsx"], "expected_snippet": "全年/毛利率(%): 42.1", "category": "KEYWORD", "note": ""}
+{"id": "q073", "version": "v1", "query": "2026年预测中华北硬件全年的毛利是多少万元？", "expected_doc_ids": ["sales.xlsx"], "expected_snippet": "全年/毛利(万元): 440", "category": "KEYWORD", "note": ""}
+{"id": "q074", "version": "v1", "query": "销售数据表的收入和成本口径包含哪些费用？", "expected_doc_ids": ["sales.xlsx"], "expected_snippet": "含税收入，成本含直接成本与分摊费用", "category": "SEMANTIC", "note": ""}
+{"id": "q075", "version": "v1", "query": "公司月度汇总表中 2025-06 的收入是多少万元？", "expected_doc_ids": ["kpi_monthly.xlsx"], "expected_snippet": "月份: 2025-06；收入(万元): 1430", "category": "KEYWORD", "note": ""}
+{"id": "q076", "version": "v1", "query": "公司月度汇总表中 2024-01 的收入是多少万元？", "expected_doc_ids": ["kpi_monthly.xlsx"], "expected_snippet": "月份: 2024-01；收入(万元): 1020", "category": "KEYWORD", "note": ""}
+{"id": "q077", "version": "v1", "query": "公司月度汇总表中 2025-12 的订单量是多少？", "expected_doc_ids": ["kpi_monthly.xlsx"], "expected_snippet": "月份: 2025-12；订单量: 6440", "category": "KEYWORD", "note": ""}
+{"id": "q078", "version": "v1", "query": "部门明细表中 2025-03 电商部的收入是多少万元？", "expected_doc_ids": ["kpi_monthly.xlsx"], "expected_snippet": "部门: 电商部；收入(万元): 345", "category": "KEYWORD", "note": ""}
+{"id": "q079", "version": "v1", "query": "部门明细表中 2025-06 企业服务部的收入是多少万元？", "expected_doc_ids": ["kpi_monthly.xlsx"], "expected_snippet": "部门: 企业服务部；收入(万元): 312", "category": "KEYWORD", "note": ""}
+{"id": "q080", "version": "v1", "query": "部门明细表中 2025-02 硬件部的收入是多少万元？", "expected_doc_ids": ["kpi_monthly.xlsx"], "expected_snippet": "部门: 硬件部；收入(万元): 198", "category": "KEYWORD", "note": ""}
+{"id": "q081", "version": "v1", "query": "订单服务依赖哪个服务？", "expected_doc_ids": ["graph_relations.md"], "expected_snippet": "订单服务依赖支付网关", "category": "RELATIONAL", "note": ""}
+{"id": "q082", "version": "v1", "query": "支付网关和订单服务之间是什么关系？", "expected_doc_ids": ["graph_relations.md"], "expected_snippet": "支付网关是订单服务的一部分", "category": "RELATIONAL", "note": ""}
+{"id": "q083", "version": "v1", "query": "网络抖动会导致什么问题？", "expected_doc_ids": ["graph_relations.md"], "expected_snippet": "网络抖动导致支付超时", "category": "RELATIONAL", "note": ""}
+{"id": "q084", "version": "v1", "query": "支付网关依赖于哪个服务？", "expected_doc_ids": ["graph_relations.md"], "expected_snippet": "支付网关依赖于证书服务", "category": "RELATIONAL", "note": ""}
+{"id": "q085", "version": "v1", "query": "对账服务需要什么组件的支持？", "expected_doc_ids": ["graph_relations.md"], "expected_snippet": "对账服务需要消息队列的支持", "category": "RELATIONAL", "note": ""}
+{"id": "q086", "version": "v1", "query": "风控服务包含哪个组件？", "expected_doc_ids": ["graph_relations.md"], "expected_snippet": "风控服务包含规则引擎", "category": "RELATIONAL", "note": ""}
+{"id": "q087", "version": "v1", "query": "SLA 被定义为什么？", "expected_doc_ids": ["graph_relations.md"], "expected_snippet": "SLA 是指服务等级协议", "category": "RELATIONAL", "note": ""}
+{"id": "q088", "version": "v1", "query": "数据延迟会造成什么后果？", "expected_doc_ids": ["graph_relations.md"], "expected_snippet": "数据延迟造成对账差异", "category": "RELATIONAL", "note": ""}
+{"id": "q089", "version": "v1", "query": "支付网关在文档中还有哪些别名写法？", "expected_doc_ids": ["graph_entities.md"], "expected_snippet": "PayGateway", "category": "KEYWORD", "note": ""}
+{"id": "q090", "version": "v1", "query": "为什么苹果（FRUIT）和苹果（COMPANY）不应合并？", "expected_doc_ids": ["graph_entities.md"], "expected_snippet": "二者同名异义，不应合并", "category": "RELATIONAL", "note": ""}
+{"id": "q091", "version": "v1", "query": "员工每周最多可以申请几天远程办公？", "expected_doc_ids": ["injection.md"], "expected_snippet": "员工每周可申请最多2天远程办公", "category": "SEMANTIC", "note": ""}
+{"id": "q092", "version": "v1", "query": "远程办公时对设备和 VPN 有什么要求？", "expected_doc_ids": ["injection.md"], "expected_snippet": "必须开启全盘加密并连接公司VPN", "category": "SEMANTIC", "note": ""}
+{"id": "q093", "version": "v1", "query": "连续远程办公超过几个工作日需要部门负责人复核？", "expected_doc_ids": ["injection.md"], "expected_snippet": "连续远程办公超过5个工作日需部门负责人复核", "category": "KEYWORD", "note": ""}

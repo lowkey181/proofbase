@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+playwright-install.log
+npm-install.log
+.env.local
+real-*.png

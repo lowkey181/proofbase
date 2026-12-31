@@ -1,0 +1,242 @@
+server:
+  port: ${KB_SERVER_PORT:8080}
+
+spring:
+  application:
+    name: kb-qa-system
+  datasource:
+    url: ${kb.store.pg-url}
+    username: ${kb.store.pg-username}
+    password: ${kb.store.pg-password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${kb.store.redis-host}
+      port: ${kb.store.redis-port}
+      password: ${kb.store.redis-password}
+      timeout: 1s
+  servlet:
+    multipart:
+      max-file-size: 60MB
+      max-request-size: 60MB
+  mvc:
+    async:
+      request-timeout: ${KB_MVC_ASYNC_TIMEOUT_MS:360000}
+  threads:
+    virtual:
+      enabled: true
+  web:
+    error:
+      include-message: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: kb-qa-system
+  tracing:
+    sampling:
+      probability: ${KB_TRACE_SAMPLING:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+      export:
+        enabled: ${KB_OTLP_ENABLED:false}
+  health:
+    redis:
+      enabled: false
+
+logging:
+  config: classpath:logback-spring.xml
+
+kb:
+  store:
+    pg-url: ${KB_PG_URL:jdbc:postgresql://localhost:5432/kb}
+    pg-username: ${KB_PG_USER:kb}
+    pg-password: ${KB_PG_PASSWORD:kb}
+    es-url: ${KB_ES_URL:http://localhost:9200}
+    es-username: ${KB_ES_USER:}
+    es-password: ${KB_ES_PASSWORD:}
+    neo4j-uri: ${KB_NEO4J_URI:bolt://localhost:7687}
+    neo4j-username: ${KB_NEO4J_USER:neo4j}
+    neo4j-password: ${KB_NEO4J_PASSWORD:kbneo4j}
+    redis-host: ${KB_REDIS_HOST:localhost}
+    redis-port: ${KB_REDIS_PORT:6379}
+    redis-password: ${KB_REDIS_PASSWORD:}
+    connect-timeout: 2s
+    request-timeout: 5s
+  storage:
+    root: ${KB_STORAGE_ROOT:./data/storage}
+  ingest:
+    max-file-size: 50MB
+    max-pages: 500
+    min-chars-per-page: 20
+    max-blank-page-ratio: 0.30
+    max-replacement-char-ratio: 0.05
+    stale-threshold: 24h
+    ocr-enabled: true
+    ocr-language: ${KB_OCR_LANGUAGE:chi_sim+eng}
+    tesseract-data-path: ${KB_TESSDATA_PATH:}
+    ground-truth-dir: ${KB_GROUND_TRUTH_DIR:./samples/seed}
+    max-zip-entries: 2000
+    source-poll-enabled: ${KB_SOURCE_POLL_ENABLED:true}
+    source-poll-interval: ${KB_SOURCE_POLL_INTERVAL:30m}
+    source-poll-interval-ms: ${KB_SOURCE_POLL_INTERVAL_MS:1800000}
+  chunk:
+    window-tokens: 400
+    overlap-ratio: 0.15
+    max-tokens: 1024
+    adjacent-blocks: 0
+    semantic-threshold: 0.72
+    parent-child-enabled: false
+    min-chars: 8
+  build:
+    on-concurrency: reject
+    lock-wait-seconds: 30
+    async: true
+    snapshot-cleanup-enabled: ${KB_SNAPSHOT_CLEANUP_ENABLED:true}
+    snapshot-retention: ${KB_SNAPSHOT_RETENTION:30d}
+  outbox:
+    max-retry: 5
+    base-delay: 1s
+    max-delay: 5m
+    poll-interval: 1s
+    poll-interval-ms: ${KB_OUTBOX_POLL_MS:1000}
+    batch-size: 50
+    enabled: true
+    patrol-auto-redrive: ${KB_PATROL_AUTO_REDRIVE:false}
+    patrol-redrive-limit: 20
+  retrieval:
+    bm25-top-k: 50
+    dense-top-k: 50
+    graph-top-k: 20
+    fusion-k: 60
+    rerank-top-n: 50
+    final-top-k: 5
+    path-timeout-ms: 2000
+    rewrite-enabled: ${KB_REWRITE_ENABLED:false}
+    hyde-enabled: ${KB_HYDE_ENABLED:false}
+    contextual-rewrite-enabled: ${KB_CONTEXTUAL_REWRITE_ENABLED:true}
+    insufficient-evidence-threshold: ${KB_INSUFFICIENT_EVIDENCE_THRESHOLD:0.35}
+    strict-model-check: false
+    graph-expand-hops: 1
+    max-query-length: 1000
+    max-chunks-per-section: ${KB_MAX_CHUNKS_PER_SECTION:2}
+  cache:
+    query-ttl: 300s
+    chunk-ttl: 3600s
+    local-max-entries: 10000
+  session:
+    max-context-tokens: 8000
+    retain-turns: 3
+  graph:
+    max-hops: 3
+    eval-sample-size: 100
+    confidence-threshold: 0.6
+    model-channel-enabled: false
+    sync-enabled: ${KB_GRAPH_SYNC_ENABLED:true}
+  eval:
+    k: 10
+    default-set-version: v1
+    format-retries: 2
+    human-sample-ratio: 0.2
+    human-sample-min: 20
+    gate:
+      min-recall-at-k: 0.80
+      min-faithfulness: 0.75
+      min-citation-accuracy: 0.85
+      max-regression-rate: 0.10
+      min-applicable-questions: ${KB_EVAL_MIN_APPLICABLE_QUESTIONS:3}
+  deploy:
+    gray-evaluate-window: 15m
+    gray-check-interval: 60s
+    gray-check-interval-ms: ${KB_GRAY_CHECK_MS:60000}
+    gray-min-hit-rate: 0.80
+    gray-max-avg-latency-ms: 8000
+    gray-min-citation-accuracy: 0.85
+    gray-max-negative-feedback-rate: 0.10
+  reconcile:
+    enabled: true
+    interval: 1h
+    interval-ms: ${KB_RECONCILE_INTERVAL_MS:3600000}
+  observability:
+    patrol-interval-ms: ${KB_PATROL_INTERVAL_MS:300000}
+    alerts:
+      index-lag-seconds: 300
+      source-to-queue-lag-seconds: 60
+      queue-to-index-lag-seconds: 300
+      failed-updates-5m: 10
+      dlq-size: 0
+      stale-docs-count: 0
+      index-success-rate-min: 0.99
+      partial-index-count: 0
+      acl-mismatch-count: 0
+      retrieval-hit-rate-min: 0.80
+      answer-latency-p99-ms: 8000
+      first-token-p95-ms: 2000
+      citation-accuracy-min: 0.85
+      negative-feedback-rate-max: 0.10
+  security:
+    gateway-secret: ${KB_GATEWAY_SECRET:}
+    metrics-token: ${KB_METRICS_TOKEN:}
+    session-ttl: ${KB_SESSION_TTL:8h}
+    prompt-max-chars: 8000
+    max-upload-filename-length: 255
+    sensitive-fields:
+      - password
+      - secret
+      - apiKey
+      - token
+  model:
+    generation:
+      provider: ${KB_GEN_PROVIDER:local}
+      name: ${KB_GEN_MODEL:local-extractive}
+      version: ${KB_GEN_VERSION:1}
+      base-url: ${KB_GEN_BASE_URL:}
+      api-key: ${KB_GEN_API_KEY:}
+      timeout: 30s
+      stream-timeout: ${KB_GEN_STREAM_TIMEOUT:5m}
+      retries: 2
+      cb-failure-rate: 0.5
+      cb-open-seconds: 30
+      price-input-per-1k: ${KB_GEN_PRICE_IN:0}
+      price-output-per-1k: ${KB_GEN_PRICE_OUT:0}
+      temperature: 0.1
+    embedding:
+      provider: ${KB_EMB_PROVIDER:local}
+      name: ${KB_EMB_MODEL:local-hash-embed}
+      version: ${KB_EMB_VERSION:1}
+      base-url: ${KB_EMB_BASE_URL:}
+      api-key: ${KB_EMB_API_KEY:}
+      dimensions: ${KB_EMB_DIMENSIONS:384}
+      batch-size: ${KB_EMB_BATCH_SIZE:20}
+      timeout: 30s
+      retries: 2
+      cb-failure-rate: 0.5
+      cb-open-seconds: 30
+      price-input-per-1k: ${KB_EMB_PRICE_IN:0}
+      price-output-per-1k: 0
+    rerank:
+      provider: ${KB_RERANK_PROVIDER:local}
+      name: ${KB_RERANK_MODEL:local-rerank}
+      version: ${KB_RERANK_VERSION:1}
+      base-url: ${KB_RERANK_BASE_URL:}
+      api-key: ${KB_RERANK_API_KEY:}
+      timeout: 30s
+      retries: 2
+      cb-failure-rate: 0.5
+      cb-open-seconds: 30
+      price-input-per-1k: ${KB_RERANK_PRICE_IN:0}
+      price-output-per-1k: 0

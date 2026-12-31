@@ -1,0 +1,189 @@
+# E-03 / E-11：本地依赖环境，加可选的应用全栈。
+# 镜像版本全部固定（不用 :latest），宿主机端口可通过环境变量覆盖。
+# 默认 docker compose up -d 只启动 PostgreSQL/Elasticsearch/Neo4j/Redis（本地原生开发用）。
+# 全栈（后端 + 前端）：docker compose --profile app up -d --build
+name: kb-qa-system
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: kb-postgres
+    environment:
+      POSTGRES_USER: ${KB_PG_USER:-kb}
+      POSTGRES_PASSWORD: ${KB_PG_PASSWORD:-kb}
+      POSTGRES_DB: ${KB_PG_DB:-kb}
+    ports:
+      - "${KB_PG_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  elasticsearch:
+    build:
+      context: ./docker/es
+      dockerfile: Dockerfile
+    image: kb-qa/elasticsearch-ik:8.17.0
+    container_name: kb-elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.security.http.ssl.enabled: "false"
+      ES_JAVA_OPTS: ${KB_ES_JAVA_OPTS:--Xms1g -Xmx1g}
+      bootstrap.memory_lock: "true"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "${KB_ES_PORT:-9200}:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  neo4j:
+    image: neo4j:5
+    container_name: kb-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/${KB_NEO4J_PASSWORD:-kbneo4j}
+      NEO4J_server_memory_pagecache_size: 512m
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1g
+    ports:
+      - "${KB_NEO4J_HTTP_PORT:-7474}:7474"
+      - "${KB_NEO4J_BOLT_PORT:-7687}:7687"
+    volumes:
+      - neo4jdata:/data
+      - neo4jlogs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -a bolt://localhost:7687 -u neo4j -p \"$${NEO4J_AUTH#*/}\" 'RETURN 1' >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    container_name: kb-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${KB_REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  kb-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kb-qa/backend:1.0.0
+    container_name: kb-backend
+    profiles: ["app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      KB_PG_URL: jdbc:postgresql://postgres:5432/${KB_PG_DB:-kb}
+      KB_PG_USER: ${KB_PG_USER:-kb}
+      KB_PG_PASSWORD: ${KB_PG_PASSWORD:-kb}
+      KB_ES_URL: http://elasticsearch:9200
+      KB_ES_USER: ${KB_ES_USER:-}
+      KB_ES_PASSWORD: ${KB_ES_PASSWORD:-}
+      KB_NEO4J_URI: bolt://neo4j:7687
+      KB_NEO4J_USER: neo4j
+      KB_NEO4J_PASSWORD: ${KB_NEO4J_PASSWORD:-kbneo4j}
+      KB_REDIS_HOST: redis
+      KB_REDIS_PORT: 6379
+      KB_REDIS_PASSWORD: ${KB_REDIS_PASSWORD:-}
+      KB_STORAGE_ROOT: /app/data/storage
+      KB_TESSDATA_PATH: /usr/share/tesseract-ocr/4.00/tessdata
+      KB_SOURCE_POLL_ENABLED: ${KB_SOURCE_POLL_ENABLED:-true}
+      KB_GRAPH_SYNC_ENABLED: ${KB_GRAPH_SYNC_ENABLED:-true}
+      KB_GATEWAY_SECRET: ${KB_GATEWAY_SECRET:-}
+      KB_METRICS_TOKEN: ${KB_METRICS_TOKEN:-}
+      KB_SESSION_TTL: ${KB_SESSION_TTL:-8h}
+      KB_ADMIN_USER: ${KB_ADMIN_USER:-}
+      KB_ADMIN_PASSWORD: ${KB_ADMIN_PASSWORD:-}
+      KB_DEMO_PASSWORD: ${KB_DEMO_PASSWORD:-}
+      KB_GEN_PROVIDER: ${KB_GEN_PROVIDER:-local}
+      KB_GEN_MODEL: ${KB_GEN_MODEL:-local-extractive}
+      KB_GEN_BASE_URL: ${KB_GEN_BASE_URL:-}
+      KB_GEN_API_KEY: ${KB_GEN_API_KEY:-}
+      KB_EMB_PROVIDER: ${KB_EMB_PROVIDER:-local}
+      KB_EMB_MODEL: ${KB_EMB_MODEL:-local-hash-embed}
+      KB_EMB_BASE_URL: ${KB_EMB_BASE_URL:-}
+      KB_EMB_API_KEY: ${KB_EMB_API_KEY:-}
+      KB_EMB_DIMENSIONS: ${KB_EMB_DIMENSIONS:-384}
+      KB_EMB_BATCH_SIZE: ${KB_EMB_BATCH_SIZE:-20}
+      KB_RERANK_PROVIDER: ${KB_RERANK_PROVIDER:-local}
+      KB_RERANK_MODEL: ${KB_RERANK_MODEL:-local-rerank}
+      KB_RERANK_BASE_URL: ${KB_RERANK_BASE_URL:-}
+      KB_RERANK_API_KEY: ${KB_RERANK_API_KEY:-}
+      GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    ports:
+      - "${KB_BACKEND_PORT:-8080}:8080"
+    volumes:
+      - kb_storage:/app/data/storage
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health/liveness >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    restart: unless-stopped
+
+  kb-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE: ""
+    image: kb-qa/frontend:1.0.0
+    container_name: kb-frontend
+    profiles: ["app"]
+    depends_on:
+      kb-backend:
+        condition: service_healthy
+    ports:
+      - "${KB_FRONTEND_PORT:-8081}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  esdata:
+  neo4jdata:
+  neo4jlogs:
+  redisdata:
+  kb_storage:

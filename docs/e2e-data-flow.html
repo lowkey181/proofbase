@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>企业知识库 RAG｜端到端数据流</title>
+<style>
+:root{--ink:#202a2c;--muted:#627174;--line:#d7dfdc;--paper:#f5f6f2;--white:#fff;--green:#176b58;--green-soft:#e7f1ed;--amber:#97600b;--amber-soft:#f8f0df;--red:#9b4138;--red-soft:#f8e9e6;--blue:#315f78;--blue-soft:#e8f0f4;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 var(--sans)}a{color:var(--green);text-underline-offset:3px}button{font:inherit;color:inherit}.page{max-width:1440px;margin:auto;padding:0 32px 72px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.brand{font-weight:700;letter-spacing:.02em;color:var(--ink)}.status{display:flex;gap:8px;align-items:center}.status i{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:48px;padding:52px 0 42px;align-items:end}.eyebrow{font:600 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--green)}h1{font-size:clamp(38px,5.6vw,76px);letter-spacing:-.055em;line-height:.99;margin:16px 0 20px;max-width:900px}h1 span{color:var(--green)}.lead{font-size:19px;line-height:1.55;color:#465456;max-width:760px;margin:0}.hero-note{border-left:3px solid var(--green);padding:4px 0 4px 18px;color:#465456;font-size:14px}.hero-note strong{display:block;color:var(--ink);margin-bottom:7px}.legend{display:flex;gap:18px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}.legend span{display:flex;gap:7px;align-items:center}.key{width:9px;height:9px;border-radius:2px;background:var(--green)}.key.limit{background:#c18a25}.key.external{background:var(--blue)}.nav{position:sticky;top:0;z-index:10;display:flex;gap:7px;overflow:auto;padding:13px 0;background:rgba(245,246,242,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}.nav button{white-space:nowrap;padding:8px 12px;border:1px solid transparent;background:transparent;border-radius:4px;font-size:13px;color:var(--muted);cursor:pointer}.nav button:hover,.nav button[aria-current="true"]{background:var(--white);border-color:var(--line);color:var(--ink)}main{padding-top:8px}.section{padding:52px 0 18px;scroll-margin-top:68px}.section-head{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(220px,.58fr);gap:18px;align-items:start;margin-bottom:25px}.section-no{font:600 13px var(--mono);color:var(--green);padding-top:8px}.section h2{font-size:clamp(25px,3vw,38px);letter-spacing:-.035em;line-height:1.12;margin:0}.section-head p{font-size:14px;color:var(--muted);margin:3px 0 0}.flow{display:flex;align-items:stretch;gap:0;overflow:auto;padding:6px 2px 14px;scrollbar-color:#aab8b2 transparent}.node{flex:1 0 168px;max-width:240px;min-height:156px;padding:16px;background:var(--white);border:1px solid var(--line);border-top:3px solid var(--green);position:relative}.node.input{border-top-color:var(--blue)}.node.limit{border-top-color:#c18a25}.node h3{font-size:15px;line-height:1.3;margin:10px 0 7px}.node p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}.node code,.code{font:11px/1.45 var(--mono);color:#38504a}.node-label{font:600 10px var(--mono);letter-spacing:.07em;color:var(--green);text-transform:uppercase}.node.input .node-label{color:var(--blue)}.node.limit .node-label{color:var(--amber)}.arrow{flex:0 0 32px;display:flex;align-items:center;justify-content:center;color:#83918c;font:20px var(--mono)}.arrow small{display:none}.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0 8px}.detail{padding:18px 20px 19px 0;margin-right:20px;border-right:1px solid var(--line)}.detail:last-child{border:0;margin:0}.detail h3{font-size:14px;margin:0 0 7px}.detail p,.detail li{font-size:13px;color:var(--muted);margin:0}.detail ul{padding-left:18px;margin:6px 0 0}.callout{display:grid;grid-template-columns:110px 1fr;gap:15px;padding:15px 18px;margin:18px 0;background:var(--amber-soft);border-left:3px solid #c18a25;font-size:13px}.callout strong{color:var(--amber)}.callout.info{background:var(--blue-soft);border-color:var(--blue)}.callout.info strong{color:var(--blue)}.callout.danger{background:var(--red-soft);border-color:var(--red)}.callout.danger strong{color:var(--red)}.lane{display:grid;grid-template-columns:160px minmax(0,1fr);border-top:1px solid var(--line)}.lane-title{padding:20px 16px 20px 0;font:600 12px var(--mono);color:var(--muted)}.lane-body{padding:16px 0 18px}.lane-body p{font-size:14px;margin:0;color:#465456}.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.pills span{font:11px var(--mono);padding:5px 8px;background:#e9ece8;color:#4b5a56;border-radius:2px}.branch{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0}.branch article{padding:19px 22px 20px 0}.branch article+article{border-left:1px solid var(--line);padding-left:22px}.branch h3{font-size:15px;margin:0 0 6px}.branch p{font-size:13px;color:var(--muted);margin:0}.pathline{font:12px/1.7 var(--mono);color:var(--green);margin-top:9px;overflow-wrap:anywhere}.matrix{width:100%;border-collapse:collapse;margin:15px 0 8px;font-size:13px}.matrix th{text-align:left;font:600 11px var(--mono);letter-spacing:.04em;color:var(--muted);border-bottom:1px solid var(--line);padding:10px 12px 10px 0}.matrix td{vertical-align:top;border-bottom:1px solid var(--line);padding:12px 12px 12px 0}.matrix td:first-child{font-weight:650;width:20%}.matrix td:nth-child(2){color:#465456}.matrix td:last-child{font-family:var(--mono);font-size:11px;color:#50625c}.tag{display:inline-block;font:600 10px var(--mono);padding:3px 6px;margin-right:5px;border-radius:2px;background:var(--green-soft);color:var(--green)}.tag.warn{background:var(--amber-soft);color:var(--amber)}.tag.external{background:var(--blue-soft);color:var(--blue)}.foot{display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid var(--line);margin-top:48px;padding-top:22px;color:var(--muted);font-size:12px}.foot strong{color:var(--ink)}.source-list{columns:2;padding-left:18px;margin:8px 0}.source-list li{break-inside:avoid;padding:2px 8px 2px 0}.disclaimer{padding:16px;background:#ecefeb;margin-top:20px;font-size:12px;color:#53615d}.print{border:1px solid var(--line);background:white;padding:7px 11px;border-radius:3px;cursor:pointer;font-size:12px}.print:hover{border-color:var(--green)}@media(max-width:850px){.page{padding:0 20px 52px}.hero{grid-template-columns:1fr;gap:20px;padding-top:38px}.section-head{grid-template-columns:48px 1fr}.section-head p{grid-column:2}.detail-grid{grid-template-columns:1fr}.detail{border-right:0;border-bottom:1px solid var(--line);padding:15px 0;margin:0}.detail:last-child{border:0}.lane{grid-template-columns:115px 1fr}.foot{grid-template-columns:1fr}.source-list{columns:1}}@media(max-width:560px){.page{padding:0 15px 40px}.topbar{align-items:flex-start}.topbar .status{display:none}.section{padding-top:38px}.section-head{grid-template-columns:34px 1fr;gap:10px}.lane{grid-template-columns:1fr}.lane-title{padding:14px 0 0}.lane-body{padding-top:7px}.branch{grid-template-columns:1fr}.branch article+article{border-left:0;border-top:1px solid var(--line);padding:17px 0}.branch article{padding:17px 0}.callout{grid-template-columns:1fr;gap:4px}.matrix{display:block;overflow-x:auto;white-space:normal}.node{flex-basis:180px}.foot{gap:18px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{body{background:#fff}.page{max-width:none;padding:0 10mm}.nav,.print{display:none}.hero{padding:18px 0}.section{padding-top:22px;break-inside:avoid}.flow{overflow:visible;flex-wrap:wrap}.node{min-width:120px;flex-basis:15%;max-width:none;min-height:130px}.arrow{flex-basis:18px}.topbar{padding:8px 0}.foot{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="topbar"><div class="brand">KB / RAG SYSTEM</div><div class="status"><i></i><span>基于仓库源码与配置核验</span></div><button class="print" onclick="window.print()">打印 / 导出 PDF</button></header>
+<section class="hero" aria-labelledby="title">
+<div><div class="eyebrow">END-TO-END DATA FLOW · JAVA 21 / SPRING BOOT</div><h1 id="title">企业知识库<br><span>RAG 问答数据流</span></h1><p class="lead">从原始文件进入知识空间，到构建可发布快照，再到经过权限约束的检索、引用生成与评测回归。下面按离线构建链路和在线问答链路展开，并标明系统边界。</p></div>
+<div class="hero-note"><strong>阅读方式</strong>先看 01–02：资料如何变成索引快照。再看 03：用户问题如何变成有来源的回答。04–06 说明贯穿全程的权限、一致性、前端与发布控制。</div>
+</section>
+<div class="legend" aria-label="图例"><span><i class="key"></i>代码中有明确实现路径</span><span><i class="key limit"></i>实现有边界 / 需要限定表述</span><span><i class="key external"></i>外部依赖或可配置模型</span></div>
+<nav class="nav" aria-label="数据流章节"><button aria-current="true" data-target="overview">总览</button><button data-target="ingest">接入解析</button><button data-target="build">构建索引</button><button data-target="query">在线问答</button><button data-target="security">安全控制</button><button data-target="release">评测发布</button><button data-target="frontend">前端</button><button data-target="sequence">业务时序</button><button data-target="stage-detail">阶段细节</button><button data-target="query-detail">召回细节</button><button data-target="generation-detail">生成细节</button><button data-target="operations">运营修复</button><button data-target="contracts">数据对象</button><button data-target="evaluation-detail">指标口径</button><button data-target="config-runtime">运行配置</button><button data-target="failure-matrix">失败降级</button><button data-target="code-map">源码导航</button><button data-target="truth-boundaries">待确认</button></nav>
+<main>
+<section class="section" id="overview">
+<div class="section-head"><div class="section-no">MAP / 00</div><h2>系统总览：两条主链路，共用一套版本边界</h2><p>离线链路产出快照；在线链路只从可路由的部署快照取证据。数据库是业务主记录，外部索引服务检索。</p></div>
+<div class="flow" aria-label="整体端到端链路">
+<div class="node input"><div class="node-label">输入</div><h3>文档与身份</h3><p>文件、知识空间配置、用户身份与查询请求。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">接入</div><h3>校验与解析</h3><p>内容检查、文件类型识别、解析 / OCR，形成文档版本。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">离线构建</div><h3>Revision → Snapshot</h3><p>切块、Embedding、三类索引、图谱与评测阶段。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">发布路由</div><h3>Deployment</h3><p>选择活动快照；可进入灰度、回滚或双跑比较。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">在线检索</div><h3>授权召回与排序</h3><p>BM25、Dense、Graph，多路融合、重排与证据组装。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">输出</div><h3>回答、引用与 Trace</h3><p>校验答案结构和引用，保存会话与检索轨迹。</p></div>
+</div>
+<div class="lane"><div class="lane-title">主数据</div><div class="lane-body"><p><strong>PostgreSQL</strong> 持有 KB、文档/版本、切片、ACL、快照、构建任务、部署、Trace、评测、outbox 和结构化表等业务记录；索引由对应适配器构建。</p><div class="pills"><span>PostgreSQL / JDBC</span><span>pgvector</span><span>Elasticsearch</span><span>Neo4j</span><span>Redis</span><span>Local file storage</span></div></div></div>
+<div class="lane"><div class="lane-title">关键边界</div><div class="lane-body"><p>上传、构建、发布是不同动作。新文件先形成 revision；构建生成 snapshot；deployment 再决定在线请求路由到哪个 snapshot。</p></div></div>
+</section>
+<section class="section" id="ingest">
+<div class="section-head"><div class="section-no">01 / INGEST</div><h2>文档接入：从原件到可构建的版本</h2><p>入口、输入、持久化和异常路径集中在 Controller、UploadService、ParseService 与解析器注册表。</p></div>
+<div class="flow">
+<div class="node input"><div class="node-label">入口</div><h3>上传 API</h3><p><code>DocumentController.upload()</code><br>multipart file + kbId，可选 title/tags。</p></div><div class="arrow">→</div>
+<div class="node limit"><div class="node-label">校验 1</div><h3>UploadGate + Scanner</h3><p>空文件、大小、扩展名/类型；检查部分危险文件特征。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">存储</div><h3>原件 + Draft Revision</h3><p><code>UploadService</code> 建文档/版本记录并调用 ObjectStorage。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">解析</div><h3>Sniffer → ParserRegistry</h3><p>按实际类型选解析器；支持 PDF、Excel、CSV、HTML、Markdown、Text。</p></div><div class="arrow">→</div>
+<div class="node input"><div class="node-label">OCR / 表格</div><h3>结构化解析结果</h3><p>扫描 PDF 可尝试 OCR；Excel 可产出表格与行数据。</p></div><div class="arrow">→</div>
+<div class="node limit"><div class="node-label">校验 2</div><h3>ParseGate → Repository</h3><p>校验解析结果，保存文本、表数据、页码/章节等元数据。</p></div>
+</div>
+<div class="detail-grid"><article class="detail"><h3>输入 / 输出</h3><p>输入是上传文件和 KB 标识；输出是文档 ID、revision ID、解析状态及解析元数据。上传不会自动创建快照或发布索引。</p></article><article class="detail"><h3>降级与失败路径</h3><p>主解析器失败时尝试备用解析器；PDF 无文本层或文本量偏低时可进入 OCR。解析失败记录失败状态，并可创建人工复核任务。</p></article><article class="detail"><h3>文件与 OCR 边界</h3><p>本地存储实现会规范化路径并检查落点仍在存储根目录内。业务文件限制默认 50 MB，multipart 限制另为 60 MB。</p></article></div>
+<div class="callout"><strong>不要混淆</strong><span>接入成功只表示原件与版本进入处理流程，不代表该 revision 已切块、嵌入、建索引或成为线上活动版本。</span></div>
+</section>
+<section class="section" id="build">
+<div class="section-head"><div class="section-no">02 / BUILD</div><h2>快照构建：checkpoint 串起六个阶段</h2><p>构建逻辑由 <code>BuildService</code> 编排，阶段产物写入 PostgreSQL 或外部索引，再由 deployment 控制线上可见性。</p></div>
+<div class="flow">
+<div class="node input"><div class="node-label">触发</div><h3>BuildController</h3><p>kbId、构建模式与请求身份；缺省模式为增量。</p></div><div class="arrow">→</div>
+<div class="node limit"><div class="node-label">协调</div><h3>锁 + Snapshot / Task</h3><p>知识空间级构建锁；创建任务与快照状态。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">阶段 1–2</div><h3>PARSE → CHUNK</h3><p>确定构建目标版本，解析并选择切块策略；校验切片。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">阶段 3</div><h3>EMBED</h3><p>按 batch 生成向量并记录模型信息。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">阶段 4–5</div><h3>INDEX → GRAPH</h3><p>outbox 驱动向量/词法索引；构建图谱并同步。</p></div><div class="arrow">→</div>
+<div class="node limit"><div class="node-label">阶段 6</div><h3>EVAL → Snapshot 状态</h3><p>评测闸门决定 validated / rejected 等后续资格。</p></div>
+</div>
+<div class="lane"><div class="lane-title">六阶段顺序</div><div class="lane-body"><p class="pathline">PARSE → CHUNK → EMBED → INDEX → GRAPH → EVAL</p><p>每阶段更新任务状态与 checkpoint，记录阶段完成情况和数据；失败后支持 resume 或 rerunStage，重跑会清理目标阶段及后续阶段对应的完成标记/产物。</p></div></div>
+<div class="lane"><div class="lane-title">切块产物</div><div class="lane-body"><p>切片记录可带文档版本、策略名/版本、位置、父子块关系、ACL、来源等信息。符合条件时可增量复用已构建版本的切片；否则重切。</p></div></div>
+<div class="lane"><div class="lane-title">索引分布</div><div class="lane-body"><p><strong>pgvector：</strong>按快照保存向量并执行近邻查询。<strong>Elasticsearch：</strong>快照级词法索引。<strong>Neo4j：</strong>图谱查询镜像。<strong>PostgreSQL：</strong>保留业务主记录及构建/索引协作数据。</p></div></div>
+<div class="callout info"><strong>恢复机制</strong><span>checkpoint 提供应用层阶段恢复能力；outbox 用于向外部索引传播事件。它不等同于跨数据库和索引系统的单一原子事务。</span></div>
+</section>
+<section class="section" id="query">
+<div class="section-head"><div class="section-no">03 / QUERY</div><h2>在线问答：权限范围内找证据，再生成答案</h2><p>搜索与问答共用检索编排。检索结果除了候选，还包含上下文、丢弃原因、阶段状态和 Trace 信息。</p></div>
+<div class="flow">
+<div class="node input"><div class="node-label">请求</div><h3>Search / Query API</h3><p>kbId（可选）、query、filters、topK、身份及可选 session。</p></div><div class="arrow">→</div>
+<div class="node limit"><div class="node-label">准入</div><h3>身份、ACL、过滤值</h3><p>检查可读 KB；只允许白名单过滤键和值形态。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">并行召回</div><h3>BM25 / Dense / Graph</h3><p>各自调用词法、向量与图索引；单路超时/失败可降级。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">补充候选</div><h3>精确匹配提升</h3><p>错误码、编号等精确命中可提升到候选前列。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">融合与重排</div><h3>RRF → Rerank</h3><p>按排名融合，再用配置的 reranker 排序；精确命中保持优先。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">证据组装</div><h3>ContextAssembler</h3><p>去重、父/邻块补充、内容清理、章节及 token 预算控制。</p></div>
+</div>
+<div class="branch"><article><h3>检索调试输出</h3><p><code>SearchOutcome</code> 返回意图、候选、上下文证据、丢弃原因、阶段数据、失败路径、耗时及模型信息。结果写入检索 Trace。</p><div class="pathline">/api/search → RetrievalService.search() → TraceService</div></article><article><h3>问答生成输出</h3><p>证据编号进入 Prompt；模型输出 JSON 后经 <code>AnswerValidator</code> 检查，引用序号映射回 chunk/document/page/quote。</p><div class="pathline">/api/query 或 /api/query/stream → GenerationService</div></article></div>
+<div class="detail-grid"><article class="detail"><h3>意图与精确查询</h3><p><code>QueryPreprocessor</code> 按编号/错误码、关系词等规则分类。精确匹配用于改善关键词型查询，融合排序采用 RRF，而不是直接累计各路原始分值。</p></article><article class="detail"><h3>证据不足处理</h3><p>无证据或低于配置阈值时返回证据不足结果。答案结构要求字段类型正确、引用编号有效；有依据的回答不允许空引用。</p></article><article class="detail"><h3>流式行为</h3><p>SSE 将回答片段及元数据传到前端；客户端断开/超时会取消下游订阅。最终格式检查失败会发错误事件，流式重试路径与同步路径不同。</p></article></div>
+<div class="callout"><strong>重排边界</strong><span>代码支持远程 rerank 接入；默认本地 fallback 是词面启发式评分。仅凭仓库不能确认实际运行时远程模型是 Cross-encoder，因此不应无条件声称“使用 Cross-encoder”。</span></div>
+</section>
+<section class="section" id="security">
+<div class="section-head"><div class="section-no">04 / GUARDS</div><h2>横切控制：权限、注入防护、缓存与索引一致性</h2><p>这些机制不是问答末端的附加步骤，而是贯穿请求入口、召回、索引更新和运维操作。</p></div>
+<table class="matrix"><thead><tr><th>控制点</th><th>代码中的执行方式</th><th>关键位置 / 边界</th></tr></thead><tbody>
+<tr><td>请求身份</td><td>Filter 解析身份并设置 Trace 上下文；无身份的 API 请求拒绝访问。</td><td>TraceIdentityFilter、HeaderIdentityProvider；登录接口不是用户名密码认证。</td></tr>
+<tr><td>ACL 与召回</td><td>BM25、向量和精确匹配路径使用 ACL 条件；指定 KB 先检查 READ 权限。</td><td>图谱召回会在候选组装前复核权限，不是所有索引都在同一层做前置过滤。</td></tr>
+<tr><td>过滤器安全</td><td>允许字段名单与值类型收敛，拒绝嵌套结构和不支持值形态。</td><td>FilterValueCoercer；各召回引擎实际支持的过滤字段并不完全相同。</td></tr>
+<tr><td>Prompt 注入处理</td><td>对组装证据做规则式清理，并用边界标记和提示词要求把证据视为不可信输入。</td><td>InjectionGuard、ContextAssembler、PromptAssembler；是针对已覆盖模式的防护，不是全面阻断保证。</td></tr>
+<tr><td>索引更新</td><td>outbox 记录待处理事件；dispatcher 重试，超限进入 dead letter；支持人工重投和定时巡检/对账。</td><td>OutboxService、OutboxDispatcher、Reconciler；不能推导出跨系统 exactly-once。</td></tr>
+<tr><td>缓存</td><td>Redis 作为查询/切片缓存；查询缓存 Redis 操作异常时可转入本地有界 LRU。</td><td>QueryCache；Redis 正常但 miss 时不会再查询本地缓存。</td></tr>
+<tr><td>追踪与审计</td><td>请求 Trace ID 可透传或生成并进入响应；检索、问答和运维审计有持久化/观测路径。</td><td>TraceIdentityFilter、TraceService、审计相关服务及 Micrometer/Actuator 配置。</td></tr>
+</tbody></table>
+<div class="callout danger"><strong>身份信任边界</strong><span>默认身份来自 X-User-Id / X-Roles 等请求头，可选校验网关密钥。仓库无法证明生产环境中是谁注入这些头、外部请求是否无法伪造，必须由部署网络边界另行确认。</span></div>
+</section>
+<section class="section" id="release">
+<div class="section-head"><div class="section-no">05 / RELEASE</div><h2>评测与发布：先验证快照，再改变路由</h2><p>评测挂在构建阶段和独立 API 上；发布面向快照与 deployment，而不是重新解析所有文档。</p></div>
+<div class="flow">
+<div class="node input"><div class="node-label">评测输入</div><h3>问题集 + 快照</h3><p>KB 自有题优先；无题时可回退到全局题库。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">执行</div><h3>检索 / 生成 / 引用</h3><p>逐题运行并记录结果、分子分母、参数和报告。</p></div><div class="arrow">→</div>
+<div class="node limit"><div class="node-label">指标与闸门</div><h3>EvalService / BuildEvalGate</h3><p>指标结果用于报告；闸门判断快照是否可继续发布。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">部署</div><h3>Publish / Rollback</h3><p>切换活动 deployment 与索引路由；保留历史快照。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">流量控制</div><h3>Gray / Dual-run</h3><p>稳定分流、暂停/恢复/转全量；影子请求仅用于比较。</p></div>
+</div>
+<div class="detail-grid"><article class="detail"><h3>评测口径</h3><p>实现 Recall@K、Hit Rate、MRR、NDCG 等自动指标。Faithfulness 是词项覆盖启发式，不应等同人工语义评审；ANN recall 以向量近邻结果和内存 cosine 结果作对照。</p></article><article class="detail"><h3>灰度与双跑</h3><p>灰度按用户与 KB 稳定 hash 路由。代码中的 dual-run 影子比较覆盖 BM25 与 Dense 检索；主响应仍来自活动快照，不是完整影子问答链路。</p></article><article class="detail"><h3>运行验证边界</h3><p>仓库内评测报告属于历史产物。代码与配置审查不能证明当前环境测试通过、性能可复现或线上自动暂停行为已真实触发。</p></article></div>
+<div class="callout info"><strong>Compose 边界</strong><span>根目录 docker-compose.yml 编排 PostgreSQL、Elasticsearch、Neo4j、Redis 等基础依赖，不包含后端应用。前端 Nginx 代理目标为 kb-backend:8080，但该服务不在当前 Compose 中定义。</span></div>
+</section>
+<section class="section" id="frontend">
+<div class="section-head"><div class="section-no">06 / CLIENT</div><h2>前端与运行时：页面请求如何进入同一条后端链路</h2><p>前端负责交互、缓存、轮询和流式呈现；业务授权和数据裁决仍必须由后端完成。</p></div>
+<div class="flow">
+<div class="node input"><div class="node-label">界面</div><h3>15 个路由页面</h3><p>知识空间、文档、构建、发布、检索、聊天、评测、图谱与运营等。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">业务 API</div><h3>features → endpoints</h3><p>页面经按业务域划分的 endpoint 文件，不直接散落调用后端。</p></div><div class="arrow">→</div>
+<div class="node limit"><div class="node-label">统一请求层</div><h3>api/client.ts</h3><p>身份头、Trace ID、超时、错误映射、响应 envelope 解包。</p></div><div class="arrow">→</div>
+<div class="node input"><div class="node-label">传输</div><h3>JSON / multipart / SSE</h3><p>普通请求、上传进度、POST 流式问答分别走对应封装。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">状态与反馈</div><h3>Query + Zustand</h3><p>Query 管服务端缓存/轮询；Zustand 管身份和部分会话 UI 状态。</p></div>
+</div>
+<div class="lane"><div class="lane-title">主要用户路径</div><div class="lane-body"><p>知识空间与 ACL 管理 → 上传文档 → 查看解析/切片 → 发起构建并观察六阶段 checkpoint → 查看快照和评测 → 发布/灰度 → 检索调试或流式聊天 → Trace、反馈与运营复核。</p></div></div>
+<div class="lane"><div class="lane-title">前端错误处理</div><div class="lane-body"><p>统一 API 错误类型承载错误码、HTTP 状态和 traceId；401 清除会话并跳转登录；长任务轮询，SSE 缺少终止事件会标记为中断。界面能力控制用于呈现，不替代后端权限校验。</p></div></div>
+</section>
+<section class="section" id="sequence">
+<div class="section-head"><div class="section-no">07 / SEQUENCE</div><h2>一次完整业务周期：从知识管理员到终端用户</h2><p>把离线建库、发布和在线问答放进同一条时间线，区分谁触发、谁持久化，以及哪个结果会影响在线流量。</p></div>
+<div class="lane"><div class="lane-title">T0 · 配置知识空间</div><div class="lane-body"><p>管理员通过 <code>KbController</code> 创建/编辑 KB，设置基本信息、切块及检索配置，并通过 ACL/成员接口授予用户或角色权限。后端仓储持久化知识空间及访问控制。前端对应 Kbs 页面和 ACL 编辑器；前端能力点只控制可见性，服务端仍要校验。</p><div class="pathline">POST/PUT /api/kbs… → KbController → KB/ACL repository</div></div></div>
+<div class="lane"><div class="lane-title">T1 · 上传并解析</div><div class="lane-body"><p>上传请求带 multipart 文件、kbId、可选标题/标签及身份头。上传校验和内容扫描成功后创建文档与草稿 revision，原件存入文件存储；解析器把内容转为解析结果，校验后保存文本、页码/章节等内容元数据，表格解析还会写入结构化表/行记录。解析失败保存失败状态并可能生成复核任务。</p><div class="pathline">DocumentController → UploadService → UploadGate / ContentScanner → ObjectStorage → ParseService → ParserRegistry / ParseGate → ContentRepository</div></div></div>
+<div class="lane"><div class="lane-title">T2 · 请求构建</div><div class="lane-body"><p>管理员发起构建，服务创建 BuildTask 与 Snapshot，取得 KB 级锁；阶段按 checkpoint 顺序执行。PARSE 选取构建目标 revision；CHUNK 生成并保存带 ACL/来源的位置化切片；EMBED 批量写向量及模型版本信息；INDEX 通过 outbox 建快照向量/词法索引并核对索引存在；GRAPH 构造实体关系并同步；EVAL 对快照运行评测并设置验证结果。任务、阶段进度和快照状态写回数据库。</p><div class="pathline">BuildController → BuildService.startBuild() → acquireLock() → runBuild() → parseStage / chunkStage / embedStage / indexStage / graphStage / evalStage → checkpoint / task / snapshot repositories</div></div></div>
+<div class="lane"><div class="lane-title">T3 · 发布候选快照</div><div class="lane-body"><p>管理员选择快照发布。DeploymentService 检查快照状态和评测标记后创建/切换 deployment；全量发布切换索引别名/路由并清理 KB 查询缓存。灰度发布保留旧活动 deployment，通过稳定 hash 分流；可定时评估并暂停、继续或转全量。回滚创建指向历史快照的新活动 deployment，而非重新上传/构建文档。</p><div class="pathline">DeploymentController → DeploymentService.publish / rollback / resolveRouting → index alias + deployment pointer + QueryCache invalidation</div></div></div>
+<div class="lane"><div class="lane-title">T4 · 用户检索问答</div><div class="lane-body"><p>请求 Filter 识别身份与 Trace ID；GenerationService 加载会话上下文，RetrievalService 检查用户可读 KB/部署路由，收敛过滤器并并行执行召回。候选被融合、重排及组装为预算内证据；Prompt 和模型输出经结构校验及引用回链后返回，并记录 Trace/会话。流式请求在过程事件中逐步发出元数据与答案片段，结束事件携带最终 usage 等信息。</p><div class="pathline">TraceIdentityFilter → SearchQueryController → GenerationService → ConversationService → RetrievalService → RecallPaths → Fusion / Rerank / ContextAssembler → ChatClient → AnswerValidator → Trace + conversation persistence</div></div></div>
+<div class="lane"><div class="lane-title">T5 · 反馈与运营</div><div class="lane-body"><p>用户可提交回答反馈；运营人员查看 Trace、审计、索引健康、outbox/dead-letter 和对账结果。修复通过重放事件或定向重建索引完成；结果进入数据库状态和外部索引，不会改写历史问答返回值。</p><div class="pathline">feedback / trace / ops endpoints → repositories + OutboxService / OpsService / Reconciler</div></div></div>
+</section>
+<section class="section" id="stage-detail">
+<div class="section-head"><div class="section-no">08 / STAGES</div><h2>构建阶段逐项展开：输入、执行与产物</h2><p>这张表用于回答“每个阶段实际做了什么”。具体产物以阶段实现和仓储调用为准，不把阶段名当作实现细节。</p></div>
+<table class="matrix"><thead><tr><th>阶段</th><th>执行与核心逻辑</th><th>产物 / 失败处理</th><th>关联实现</th></tr></thead><tbody>
+<tr><td>PARSE</td><td>枚举 KB 文档并确定各文档要纳入的最新/可用版本；需要解析时读取原件并调用 ParseService。最新解析失败而存在可用活动版本时，可将活动版本作为构建目标。</td><td>文档版本解析状态与构建目标版本；没有可用目标的文档会被跳过或导致相应路径失败，细节受具体版本状态影响。</td><td><code>BuildService.parseStage()</code>、<code>ParseService</code>、<code>ContentRepository</code></td></tr>
+<tr><td>CHUNK</td><td>按 KB 配置、文档类型和解析结果选择 ChunkStrategy；检查已构建版本是否可增量复用；必要时重新切块。策略输出经过 ChunkGate；失败时进行碎片合并/递归切分回退。</td><td>带版本、策略、位置、父子关系、ACL、来源等信息的 chunks。回退仍失败时创建复核任务并终止阶段。</td><td><code>ChunkStrategyRegistry</code>、<code>Chunker.chunkAndPersist()</code>、<code>ChunkGate</code></td></tr>
+<tr><td>EMBED</td><td>按配置 batch size 取切片文本，调用 EmbeddingModel；记录 embedding model 名称/版本。</td><td>向量写入向量存储相关表/索引数据；模型错误经模型治理配置处理，阶段失败由构建任务记录。</td><td><code>BuildService.embedStage()</code>、<code>ModelConfig</code>、Embedding 实现</td></tr>
+<tr><td>INDEX</td><td>通过 INDEX_BUILD outbox 事件构建 pgvector 快照索引和 Elasticsearch 词法索引；检查向量索引存在后，以 compare-and-set 更新文档活动版本。</td><td>快照级向量/词法索引；词法失败有独立重试事件路径。索引状态与 outbox 可供运营修复。</td><td><code>BuildService.indexStage()</code>、<code>OutboxDispatcher</code>、<code>PgVectorIndex</code>、<code>EsLexicalIndex</code></td></tr>
+<tr><td>GRAPH</td><td>GraphBuilder 从快照切片解析实体声明并按规则抽取关系；实体归一/去重，检查关系方向和冲突；需要复核的关系不会作为已审核关系同步。</td><td>关系主记录及 Neo4j 查询镜像；低置信度、方向冲突或待审核关系进入复核/质量处理路径。</td><td><code>GraphBuilder.buildForSnapshot()</code>、<code>EntityService</code>、<code>Neo4jGraphIndex</code></td></tr>
+<tr><td>EVAL</td><td>针对快照题集运行检索/生成、引用与 ANN 相关评测，汇总指标，调用 BuildEvalGate。</td><td>逐题明细、指标报告、闸门状态（validated/rejected）；是否通过取决于配置阈值和题目可匹配状况。</td><td><code>EvalService.executeRunInternal()</code>、<code>BuildEvalGate.evaluateForGate()</code></td></tr>
+</tbody></table>
+<div class="callout"><strong>任务恢复</strong><span>checkpoint 说明应用记录哪些阶段已完成及其阶段数据；恢复时不会凭空保证外部 ES/Neo4j/pgvector 与数据库完全同事务。阶段重跑可能清理目标阶段及后续产物，属于有副作用的构建操作。</span></div>
+</section>
+<section class="section" id="query-detail">
+<div class="section-head"><div class="section-no">09 / RETRIEVAL</div><h2>检索内部顺序：从查询规整到候选证据</h2><p>把过滤、部署、各召回路径、融合、精确匹配与上下文预算按实际协作顺序拆开。</p></div>
+<div class="flow">
+<div class="node input"><div class="node-label">A · 规整</div><h3>QueryPreprocessor</h3><p>文本规整与意图类别判断；关键词型/关系型/语义型查询走同一编排器。</p></div><div class="arrow">→</div>
+<div class="node limit"><div class="node-label">B · 边界</div><h3>FilterValueCoercer</h3><p>限制过滤字段；标量化并拒绝不支持的嵌套结构/操作符字符。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">C · 范围</div><h3>ACL + Deployment</h3><p>指定 KB 检查 READ；全局范围枚举可读 KB，解析活动/灰度路由。</p></div><div class="arrow">→</div>
+<div class="node input"><div class="node-label">D · 扇出</div><h3>Three Recall Paths</h3><p>BM25、Dense、Graph 在超时约束下并行；每路记录耗时、错误或退化状态。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">E · 聚合</div><h3>Exact match + RRF</h3><p>精确命中提权；多路排名以 reciprocal rank 方式融合。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">F · 证据</div><h3>Rerank + Context</h3><p>最终排序、去重、父/邻块扩展、清理和 token 截断。</p></div>
+</div>
+<div class="branch"><article><h3>BM25 / lexical</h3><p>调用 Elasticsearch 快照索引；查询 body 使用文本匹配与过滤条件，ACL principal 条件进入 bool filter。IK analyzer 可用时用于分词，插件不可用时索引配置有 standard analyzer 回退。</p><div class="pathline">Bm25RecallPath → LexicalIndex → EsLexicalIndex</div></article><article><h3>Dense / vector</h3><p>查询时生成 query embedding 并调用 pgvector 快照索引。SQL 检索对 ACL 与代码支持的元数据条件先过滤，再做向量排序与 limit；模型版本在严格模式下不匹配会拒绝该路径，非严格模式可能降级。</p><div class="pathline">DenseRecallPath → EmbeddingModel → VectorIndex → PgVectorIndex</div></article></div>
+<div class="branch"><article><h3>Graph / relational</h3><p>GraphRecallPath 查询实体关联切片；加载候选 chunk 后再执行 ACL 与其实现覆盖的部分过滤值检查。该路径的过滤字段语义不能视为与 SQL/ES 完全相同。</p><div class="pathline">GraphRecallPath → GraphQueryService → Neo4jGraphIndex + repository checks</div></article><article><h3>精确匹配与融合</h3><p>ContentRepository 在活动版本切片上执行受 ACL 约束的精确文本匹配。精确命中被提升，Reranker 保留精确命中优先顺序；RRF 本身按排名使用 <code>1/(k + rank)</code> 合并，而非累加原始分数。</p><div class="pathline">ContentRepository.searchExactMatch() → RrfFusion.fuse() → RerankerService.rerank()</div></article></div>
+<div class="lane"><div class="lane-title">ContextAssembler</div><div class="lane-body"><p>对候选证据去重；可通过父块回溯补充上下文、补入相邻块；调用 InjectionGuard 清理文本；控制章节条数和 token budget，并记录被丢弃项/原因。输出包含可用于 Prompt 的 items 和调试用 dropped 数据。</p></div></div>
+<div class="lane"><div class="lane-title">QueryCache</div><div class="lane-body"><p>缓存键组成包含 KB、deployment 版本、过滤摘要、身份摘要、查询文本和 topK，以避免不同权限/版本请求误用同一结果。Redis 读写异常可退到本地有界 LRU；发布/回滚路径使 KB 缓存失效。缓存未命中和 Redis 故障是不同分支。</p></div></div>
+</section>
+<section class="section" id="generation-detail">
+<div class="section-head"><div class="section-no">10 / GENERATION</div><h2>生成内部顺序：会话历史、Prompt、校验与引用回链</h2><p>模型只负责候选回答；可信输出还依赖证据组装、结构验证和引用映射。</p></div>
+<div class="flow">
+<div class="node input"><div class="node-label">会话</div><h3>ConversationService</h3><p>装载近期消息、引用/证据不足状态；超预算时压缩较早历史。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">检索</div><h3>RetrievalService</h3><p>以当前问题、过滤项及可用会话锚点检索证据。</p></div><div class="arrow">→</div>
+<div class="node limit"><div class="node-label">提示</div><h3>PromptAssembler</h3><p>证据编号、边界包裹；要求忽略证据中的指令并限定依据。</p></div><div class="arrow">→</div>
+<div class="node input"><div class="node-label">模型</div><h3>ChatClient / Provider</h3><p>本地 Extractive 或配置的 HTTP 模型；调用有治理参数。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">校验</div><h3>AnswerValidator</h3><p>解析约定 JSON；校验字段类型、引用范围和证据不足声明。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">回链</div><h3>QueryResponse</h3><p>引用编号 → chunk/document/title/page/section/quote。</p></div>
+</div>
+<div class="detail-grid"><article class="detail"><h3>会话压缩边界</h3><p>实现按 token 估算和保留轮数处理较早消息，形成截断/拼接式历史摘要，同时保留近期对话及引用相关信息；不能确认是 LLM 语义总结。配置项位于 <code>kb.session.*</code>。</p></article><article class="detail"><h3>答案校验与重试</h3><p>同步生成路径具有结构格式修复/重试；引用编号必须对应证据。流式路径在最后校验失败时发错误事件，不能假设两种 API 的重试体验完全相同。</p></article><article class="detail"><h3>返回与副作用</h3><p>同步响应包含 answer、citations、insufficientEvidence、traceId、sessionId、延迟、token/成本等字段；结束时保存 Trace 与会话消息。反馈通过独立 API 关联回答/Trace。</p></article></div>
+</section>
+<section class="section" id="operations">
+<div class="section-head"><div class="section-no">11 / OPERATIONS</div><h2>后台一致性与修复：索引为什么会有可恢复路径</h2><p>PostgreSQL 与外部索引无法共享单个原子事务；项目用 outbox、重试、死信和 reconciliation 缩小并修复不一致。</p></div>
+<div class="flow">
+<div class="node input"><div class="node-label">业务事务侧</div><h3>Outbox enqueue</h3><p>把索引构建、文档删除、ACL 同步等事件写入 outbox。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">投递</div><h3>OutboxDispatcher</h3><p>定时取到期事件并调用对应索引适配器。</p></div><div class="arrow">→</div>
+<div class="node limit"><div class="node-label">失败控制</div><h3>Backoff / DLQ</h3><p>失败后指数退避；达到配置上限进入 dead letter。</p></div><div class="arrow">→</div>
+<div class="node input"><div class="node-label">校验</div><h3>Reconciler</h3><p>比较主数据与向量/词法/图索引的预期状态。</p></div><div class="arrow">→</div>
+<div class="node"><div class="node-label">修复</div><h3>重放 / 定向修复</h3><p>人工重投或创建修复事件，形成可审计操作。</p></div>
+</div>
+<div class="detail-grid"><article class="detail"><h3>幂等设计</h3><p>enqueue 可复用同类型/aggregate 的待处理事件；dispatcher 记录已处理事件，索引更新也采用 upsert/删除等可重复操作。它们是幂等策略，不代表外部副作用和 marker 跨系统原子提交。</p></article><article class="detail"><h3>调度与死信</h3><p><code>KbScheduler</code> 调度 dispatcher、巡检/对账等工作；死信有查询、重投和人工复核路径。patrol-auto-redrive 默认关闭，不能说默认会自动无限重投。</p></article><article class="detail"><h3>多实例限制</h3><p>已核对路径中的 dispatch lock 是 JVM 本地锁；静态代码没有证明所有多实例场景都使用数据库领取锁或 exactly-once。部署实例数和竞争行为需以实际运行验证。</p></article></div>
+<table class="matrix"><thead><tr><th>事件 / 操作</th><th>外部效果</th><th>失败后的修复思路</th><th>入口位置</th></tr></thead><tbody>
+<tr><td>INDEX_BUILD</td><td>构建快照向量索引与词法索引。</td><td>outbox 重试；词法失败可排独立重试事件；对账发现差异后修复。</td><td><code>BuildService.indexStage()</code>、<code>OutboxDispatcher</code></td></tr>
+<tr><td>DOC_DELETE</td><td>移除各快照向量/词法文档和相关图关系；业务文档软删除由文档服务处理。</td><td>事件重投或差异修复；业务软删除与外部索引删除不是同一个物理事务。</td><td><code>DocumentService</code>、index event handlers</td></tr>
+<tr><td>ACL_SYNC</td><td>把 ACL 变化传播到快照索引元数据。</td><td>失败重试和对账；传播间隙需要结合运行时检查。</td><td>ACL service + outbox</td></tr>
+<tr><td>Dead letter redrive</td><td>把待处理死信重新排队/执行并记录运营动作。</td><td>手动操作并保留结果；默认自动 redrive 关闭。</td><td><code>OpsService.redriveDeadLetter()</code></td></tr>
+<tr><td>Reconciliation</td><td>比较索引健康/记录差异，生成修复任务。</td><td>运营端可查看差异并执行定向修复。</td><td><code>Reconciler.execute()</code>、Ops API</td></tr>
+</tbody></table>
+</section>
+<section class="section" id="contracts">
+<div class="section-head"><div class="section-no">12 / CONTRACTS</div><h2>数据对象、API 与持久化关系</h2><p>不是完整数据库 ER 图；下面列的是从业务数据流可以确认的对象职责和边界。</p></div>
+<table class="matrix"><thead><tr><th>对象 / 记录</th><th>在哪条链路产生或更新</th><th>承担的用途</th><th>典型后续消费者</th></tr></thead><tbody>
+<tr><td>Knowledge Base + ACL / members</td><td>KB 管理 API</td><td>检索范围、访问控制、构建/发布配置归属。</td><td>身份/授权服务、UploadService、RetrievalService、DeploymentService</td></tr>
+<tr><td>Document + Revision</td><td>上传、版本更新、解析</td><td>文档元数据与内容版本状态；区分原件、解析状态、可用版本。</td><td>BuildService、文档详情、删除与重解析路径</td></tr>
+<tr><td>Chunk + embedding</td><td>CHUNK / EMBED 阶段</td><td>可检索的证据单元、位置/来源/ACL 及向量表示。</td><td>上下文组装、索引构建、引用回链、图关系来源</td></tr>
+<tr><td>Snapshot + BuildTask / checkpoint</td><td>构建请求与各阶段</td><td>快照版本边界、任务进度、阶段恢复点与评测状态。</td><td>阶段重跑、评测、发布和运维页面</td></tr>
+<tr><td>Deployment</td><td>发布、灰度、暂停、转正、回滚</td><td>把用户请求路由到活动/灰度快照，保存发布历史。</td><td>RetrievalService、global cache invalidation、发布页面</td></tr>
+<tr><td>Outbox / processed event / dead letter</td><td>需要传播跨存储副作用时</td><td>可重试事件队列、幂等辅助和不可继续事件留存。</td><td>Dispatcher、巡检、对账及 Ops API</td></tr>
+<tr><td>Trace / conversation / feedback</td><td>搜索、同步/流式问答及反馈</td><td>保存请求阶段、检索证据、响应、会话上下文和用户评价。</td><td>Trace 调试、会话恢复、运营分析与问题复核</td></tr>
+<tr><td>Eval run / per-question result</td><td>人工发起评测或构建 EVAL 阶段</td><td>保存题目级命中结果、指标、参数、报告和闸门输入。</td><td>评测页、BuildEvalGate、快照发布检查</td></tr>
+<tr><td>Structured table / row</td><td>Excel 等解析与结构化导入</td><td>白名单表目录和数值型结构化查询的数据源。</td><td>StructuredQueryService</td></tr>
+</tbody></table>
+<div class="lane"><div class="lane-title">API 外壳</div><div class="lane-body"><p>后端成功响应使用 <code>ApiResponse</code> envelope（code/message/data/traceId）；异常由 GlobalExceptionHandler/ErrorCode 映射。前端 <code>request&lt;T&gt;()</code> 仅在 code 为 OK 时解包 data；Prometheus 文本响应单独按 text 读取。写请求会附加 Idempotency-Key；请求层附加 Trace ID，并按需携带身份与网关密钥。</p></div></div>
+<div class="lane"><div class="lane-title">页码约定</div><div class="lane-body"><p>前端请求分页采用 0-based 页码；UI 分页通常显示时加 1、回传时减 1。分页响应统一使用 items/page/size/total 类型约定，但单个 endpoint 的实际响应仍应以 Controller DTO 为准。</p></div></div>
+</section>
+<section class="section" id="evaluation-detail">
+<div class="section-head"><div class="section-no">13 / EVALUATION</div><h2>评测如何算：题目、分母与自动判定口径</h2><p>指标名称容易被误读。这里将代码计算口径与“人工语义质量”分开。</p></div>
+<table class="matrix"><thead><tr><th>指标</th><th>代码口径概述</th><th>解释边界</th></tr></thead><tbody>
+<tr><td>Recall@K</td><td>top-K 命中的期望 chunk 数 / 期望 chunk 总数。</td><td>依赖题目标注的 expected chunks 和可解析到快照的标注。</td></tr>
+<tr><td>Hit Rate@K</td><td>至少命中一个目标的题目比例。</td><td>衡量题级是否命中，不代表答案语义正确。</td></tr>
+<tr><td>MRR</td><td>首个期望命中的倒数排名。</td><td>反映第一个相关切片排序位置。</td></tr>
+<tr><td>NDCG@K</td><td>以二元相关性计算折损累计增益。</td><td>排序指标由标注切片相关性决定。</td></tr>
+<tr><td>Faithfulness</td><td>答案对引用切片文本的词项覆盖启发式；实现按覆盖比例计分并应用阈值。</td><td>不是 LLM judge 或人工逐句验证，不能直接表述为“语义忠实度已被证明”。</td></tr>
+<tr><td>Citation accuracy</td><td>按引用 chunk/doc/snippet 与期望目标匹配计算。</td><td>反映引用映射与标注匹配；不自动证明引用文本足以支持全部答案。</td></tr>
+<tr><td>Answer accuracy</td><td>自动判定组合命中、证据不足标记与正确引用等条件。</td><td>属于规则代理指标，不等同于人工事实核查。</td></tr>
+<tr><td>ANN recall</td><td>有限题目上比较 pgvector top-K 与内存全量 cosine top-K 的重合。</td><td>是近似最近邻检索对照，不是整个 RAG 答案质量指标。</td></tr>
+</tbody></table>
+<div class="detail-grid"><article class="detail"><h3>题目来源</h3><p>EvalService 优先取 KB 题集；无题时回退全局题库。只评估能够在当前快照解析到期望切片的题目；题目无法匹配时会影响实际评测样本范围。</p></article><article class="detail"><h3>构建闸门</h3><p>BuildEvalGate 根据配置阈值读取指标结果，决定 Snapshot 的评测状态。闸门是自动规则，并不代替人工复核或安全验收。</p></article><article class="detail"><h3>报告与测试</h3><p><code>docs/eval-report.md</code>、<code>docs/eval-run.json</code> 是仓库已有产物。<code>scripts/eval.*</code> 运行 Maven eval profile/Failsafe 集成流水线；此次静态说明没有运行它。</p></article></div>
+</section>
+<section class="section" id="config-runtime">
+<div class="section-head"><div class="section-no">14 / RUNTIME</div><h2>配置和运行时：代码如何连到模型与基础设施</h2><p>配置默认值是可复查的启动意图；实际运行值还受环境变量、.env 和部署环境影响。</p></div>
+<table class="matrix"><thead><tr><th>配置域</th><th>内容与数据流影响</th><th>来源 / 确认边界</th></tr></thead><tbody>
+<tr><td>Spring Boot 基础</td><td>HTTP、JDBC、validation、Actuator、Flyway、Redis、调度等基础能力。</td><td><code>pom.xml</code>、<code>application.yml</code>；实际 profile 需看运行参数。</td></tr>
+<tr><td>数据服务端点</td><td>PostgreSQL URL/账号、Redis host、ES URL、Neo4j URI/凭据。</td><td><code>kb.store.*</code> 及环境变量覆盖；不得假定 .env.example 等于实际运行值。</td></tr>
+<tr><td>模型选择</td><td>生成、embedding、rerank 分开配置 provider、模型名、URL、API key 等。</td><td>默认 provider 为 local；真实部署是否使用 HTTP provider 待运行环境确认。</td></tr>
+<tr><td>模型治理</td><td>模型调用超时、重试、熔断器参数；模型配置由 ModelConfig 组装。</td><td>Resilience4j 与配置类；不能据此断言外部服务实际 SLA。</td></tr>
+<tr><td>解析与 OCR</td><td>文件大小、页数上限、OCR 开关、Tesseract 数据路径等。</td><td><code>kb.ingest.*</code> 与 multipart 配置；本机 Tesseract/语言包可用性需实测。</td></tr>
+<tr><td>切块与检索</td><td>chunk token/overlap、BM25/Dense/Graph topK、RRF k、最终 topK、召回超时等。</td><td><code>kb.chunk.*</code>、<code>kb.retrieval.*</code>；具体使用以绑定属性和实现为准。</td></tr>
+<tr><td>评测门槛</td><td>Recall、faithfulness、citation 等阈值供 BuildEvalGate 使用。</td><td><code>kb.eval.gate.*</code>；阈值数值不是当前评测实际得分。</td></tr>
+<tr><td>前端代理</td><td>Vite 将 /api、/actuator 代理到后端；Mock 开关选择 MSW 或真实请求。</td><td><code>frontend/vite.config.ts</code>、frontend env example；生产 Nginx 目标需由部署补齐。</td></tr>
+<tr><td>容器编排</td><td>Compose 启动四类基础服务和健康检查；脚本等待依赖健康。</td><td><code>docker-compose.yml</code>、<code>scripts/up.*</code>；Compose 当前不是整栈应用启动文件。</td></tr>
+</tbody></table>
+<div class="callout danger"><strong>凭据处理</strong><span>工作区可能有被忽略的本地 .env 文件，本文不读取、不展示其中密钥。配置示例、Compose 默认值和开发者本地值可能不同；部署时须核实一致性，并按组织流程管理/轮换真实凭据。</span></div>
+</section>
+<section class="section" id="failure-matrix">
+<div class="section-head"><div class="section-no">15 / FAILURES</div><h2>失败与降级矩阵：出错后链路如何继续或停止</h2><p>理解系统不只看 happy path；以下列出各阶段已识别的典型分支。</p></div>
+<table class="matrix"><thead><tr><th>故障点</th><th>系统行为</th><th>可观察结果 / 后续动作</th></tr></thead><tbody>
+<tr><td>上传边界校验失败</td><td>拒绝进入后续解析；按统一异常映射返回业务错误。</td><td>前端展示错误码/message；可复制 traceId（若请求已进入服务端 Trace filter）。</td></tr>
+<tr><td>主解析器异常</td><td>ParseService 尝试备用解析器；仍失败则写失败状态并建立人工复核任务。</td><td>上传/文档详情显示 parse status、错误与复核信息；可以重跑解析。</td></tr>
+<tr><td>OCR 工具不可用</td><td>根据实现退回可用的嵌入文本层或记录 OCR 降级/失败；可创建复核任务。</td><td>是否有可靠文本层取决于原 PDF 内容，不能承诺所有扫描件均可 OCR 成功。</td></tr>
+<tr><td>ChunkGate 拒绝</td><td>先执行合并碎片/递归切分等回退；仍失败则记录 review task 并终止构建阶段。</td><td>BuildTask 标记失败及阶段原因；支持阶段级重跑/恢复。</td></tr>
+<tr><td>Embedding/模型调用失败</td><td>按模型治理的超时、重试、熔断设置处理；阶段或单路路径记录错误。</td><td>构建任务失败或 Dense 路径降级；取决于调用所在阶段及严格版本模式。</td></tr>
+<tr><td>单路召回超时</td><td>记录失败路径/耗时，让其他成功召回路径继续参与融合。</td><td>SearchOutcome/Trace 可诊断候选来源退化；整体仍可能有结果，也可能为空。</td></tr>
+<tr><td>Redis 故障</td><td>查询缓存操作异常时转本地有界 LRU。</td><td>缓存可用性退化为单实例内存；正常 Redis miss 不触发该回退。</td></tr>
+<tr><td>ES/outbox 事件失败</td><td>事件退避重试；达到次数写入死信；巡检/对账发现差异时可以修复。</td><td>运营 API 可查看和重投；索引同步存在异步窗口。</td></tr>
+<tr><td>模型回答 JSON/引用非法</td><td>校验器拒绝越界引用或错误结构；同步和 SSE 的恢复方式不同。</td><td>同步路径可格式重试；流式最终失败发送 error 事件。</td></tr>
+<tr><td>客户端中止 SSE</td><td>前端 AbortController 取消请求；后端取消下游订阅。</td><td>不是成功完成事件，页面区分 aborted、failed、interrupted 等状态。</td></tr>
+<tr><td>构建锁冲突</td><td>按配置等待锁；超时后返回 BUILD_LOCKED 类错误。</td><td>不会并发推进同一知识空间的构建；等待策略受配置影响。</td></tr>
+</tbody></table>
+</section>
+<section class="section" id="code-map">
+<div class="section-head"><div class="section-no">16 / CODE MAP</div><h2>按阅读顺序定位源码：从入口一路跟到持久化</h2><p>下列路径是顺着主要数据流阅读的导航，方便你拿着 HTML 对照项目代码。</p></div>
+<table class="matrix"><thead><tr><th>阅读顺序</th><th>文件 / 包</th><th>建议关注的符号</th><th>回答的问题</th></tr></thead><tbody>
+<tr><td>1. 启动与配置</td><td><code>KbApplication.java</code>、<code>config/</code>、<code>application.yml</code></td><td>启动注解、属性绑定、ModelConfig、DotEnvEnvironmentPostProcessor</td><td>应用如何启动？属性、环境变量、模型如何装配？</td></tr>
+<tr><td>2. 请求身份</td><td><code>security/TraceIdentityFilter.java</code>、<code>HeaderIdentityProvider.java</code></td><td>doFilterInternal、identity resolution、trace/MDC</td><td>请求在哪建立 trace 和身份？401/Actuator 边界是什么？</td></tr>
+<tr><td>3. 上传入口</td><td><code>api/DocumentController.java</code>、<code>ingest/UploadService.java</code></td><td>upload、UploadGate、ContentScanner、ObjectStorage</td><td>输入是什么？什么时候建文档/版本？原件放在哪里？</td></tr>
+<tr><td>4. 解析与校验</td><td><code>ingest/ParseService.java</code>、<code>ingest/parser/</code>、<code>ingest/validate/</code></td><td>parser fallback、OCR 分支、ParseGate、review task</td><td>文件如何变成文本/表格？失败和 OCR 降级怎样处理？</td></tr>
+<tr><td>5. 构建主控</td><td><code>api/BuildController.java</code>、<code>build/BuildService.java</code></td><td>startBuild、runBuild、stage methods、resume、rerunStage</td><td>锁、状态机、checkpoint 和阶段恢复在哪里实现？</td></tr>
+<tr><td>6. 切块和数据层</td><td><code>chunk/</code>、<code>repository/ContentRepository.java</code>、Flyway SQL</td><td>ChunkStrategyRegistry、Chunker、ChunkGate、replaceChunks/tables</td><td>chunk 元数据和表数据如何持久化？</td></tr>
+<tr><td>7. 索引副作用</td><td><code>index/</code>、<code>repository/OutboxRepository.java</code></td><td>PgVectorIndex、EsLexicalIndex、Neo4jGraphIndex、OutboxDispatcher</td><td>每类索引如何建、同步失败如何重试？</td></tr>
+<tr><td>8. 图谱构建</td><td><code>graph/GraphBuilder.java</code>、<code>graph/EntityService.java</code></td><td>buildForSnapshot、entity normalization、relationship validation</td><td>实体、关系及审核状态如何生成？</td></tr>
+<tr><td>9. 检索主控</td><td><code>api/SearchQueryController.java</code>、<code>retrieval/RetrievalService.java</code></td><td>search、preprocess、recall fan-out、fusion、rerank、context</td><td>检索请求如何从输入变成候选和证据？</td></tr>
+<tr><td>10. 召回适配器</td><td><code>retrieval/*RecallPath.java</code>、<code>index/vector</code>、<code>index/lexical</code>、<code>index/graph</code></td><td>recall、searchSnapshot、buildSearchBody、relatedChunkIds</td><td>ACL/过滤条件具体在哪里下推或复查？</td></tr>
+<tr><td>11. 生成与追踪</td><td><code>generation/</code>、<code>retrieval/TraceService.java</code></td><td>answer、stream、PromptAssembler、AnswerValidator、save trace</td><td>会话怎么拼？模型输出怎样校验和引用回链？</td></tr>
+<tr><td>12. 评测和发布</td><td><code>evaluation/</code>、<code>release/</code></td><td>executeRunInternal、evaluateForGate、publish、rollback、resolveRouting</td><td>评测如何拦截发布？灰度与回滚具体改什么？</td></tr>
+<tr><td>13. 前端调用</td><td><code>frontend/src/app/router.tsx</code>、<code>api/client.ts</code>、<code>api/streams.ts</code></td><td>routes、request、error handler、SSE parser</td><td>前端请求如何统一封装、缓存、展示流和错误？</td></tr>
+</tbody></table>
+<div class="lane"><div class="lane-title">接口域</div><div class="lane-body"><p>Controller 可按 api/ 下的 Kb、Document、Build、Deployment、Snapshot、SearchQuery、GlobalSearch、Graph、StructuredQuery、Eval、Ops、Metrics、Auth、Chunk、Metadata 等域读取。不是每个 Controller 都等同一个独立服务，跨域编排通常仍在 Spring 单体进程中完成。</p></div></div>
+</section>
+<section class="section" id="truth-boundaries">
+<div class="section-head"><div class="section-no">17 / VERIFY</div><h2>哪些结论能说，哪些需要运行环境证明</h2><p>这部分把源码事实、测试证据和部署事实分层，避免把“存在代码”讲成“线上已验证”。</p></div>
+<table class="matrix"><thead><tr><th>结论类型</th><th>可以据仓库说</th><th>仍需确认</th></tr></thead><tbody>
+<tr><td>实现存在</td><td>Controller/service/adapter 有实现；配置、迁移和测试源码存在。</td><td>每一条产品路径在目标运行环境是否正常、权限是否覆盖所有入口。</td></tr>
+<tr><td>自动化验证</td><td>单元测试、前端测试、Testcontainers 集成评测源码存在。</td><td>本次没有运行测试；不能报告当前分支全部通过。</td></tr>
+<tr><td>依赖版本</td><td>Maven、Dockerfile、Compose 中明确写出的版本。</td><td>实际拉取镜像 digest、运行容器版本和生产 patch 版本。</td></tr>
+<tr><td>模型效果</td><td>模型接口、治理、local fallback 和指标计算实现存在。</td><td>部署使用哪家模型、实际 Cross-encoder 类型、模型质量、延迟与成本。</td></tr>
+<tr><td>安全边界</td><td>过滤器身份解析、ACL 检查、输入收敛和内容清理代码存在。</td><td>网关可信配置、网络隔离、生产头不可伪造、对抗测试覆盖度。</td></tr>
+<tr><td>性能与容量</td><td>配置有超时、topK、batch、HNSW 等参数；历史报告描述特定运行条件。</td><td>生产数据量、并发、真实 P99、故障恢复时长和多实例一致性。</td></tr>
+<tr><td>部署方式</td><td>Compose 启动基础依赖，脚本启动依赖并等待健康；前端有 Dockerfile。</td><td>后端镜像构建、前后端完整编排、生产网络、滚动升级/CI-CD 没有由当前 Compose 证明。</td></tr>
+</tbody></table>
+<div class="callout info"><strong>数字口径</strong><span>仓库迁移目录有 V1–V5 五个迁移文件，不是四个。Java 源文件数不等于类数；前端“15 个页面”按路由页面统计，包含登录页。版本和数量如需写简历，应注明统计范围与口径。</span></div>
+</section>
+</main>
+<footer class="foot"><div><strong>源码核验参考</strong><ul class="source-list"><li><code>src/main/java/com/example/kb/KbApplication.java</code></li><li><code>api/DocumentController.java</code>、<code>api/BuildController.java</code></li><li><code>ingest/UploadService.java</code>、<code>ingest/ParseService.java</code></li><li><code>build/BuildService.java</code>、<code>chunk/Chunker.java</code></li><li><code>retrieval/RetrievalService.java</code>、<code>ContextAssembler.java</code></li><li><code>generation/GenerationService.java</code>、<code>AnswerValidator.java</code></li><li><code>release/DeploymentService.java</code>、<code>evaluation/EvalService.java</code></li><li><code>application.yml</code>、<code>pom.xml</code>、<code>docker-compose.yml</code></li><li><code>frontend/src/app/router.tsx</code>、<code>frontend/src/api/client.ts</code></li></ul></div><div><strong>实现事实与未验证项</strong><p>本文描述代码中可定位的执行路径，不等于这些路径已在当前机器集成运行。真实数据库/索引状态、生产模型与密钥、部署拓扑、多实例行为、端到端权限和性能均需运行环境验证。</p><p>依赖版本以各配置来源为准：Maven 中的 Elasticsearch Java Client 与 Compose Elasticsearch 镜像版本不同；模型 provider 可通过配置切换，默认值不能证明实际部署配置。</p></div></footer>
+<div class="disclaimer"><strong>口径说明：</strong>本文采用仓库源码优先。规格文档、历史评测报告和前端适配记录作为背景，不作为当前实现的唯一证据。遇到路径差异或未能从源码确认的行为，已在对应位置注明边界。</div>
+</div>
+<script>
+const navButtons=[...document.querySelectorAll('.nav button')];
+navButtons.forEach(button=>button.addEventListener('click',()=>{document.getElementById(button.dataset.target)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});navButtons.forEach(item=>item.setAttribute('aria-current',String(item===button)))}));
+const sections=[...document.querySelectorAll('main .section')];
+if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;const active=navButtons.find(button=>button.dataset.target===visible.target.id);if(active)navButtons.forEach(item=>item.setAttribute('aria-current',String(item===active)))},{rootMargin:'-18% 0px -68% 0px',threshold:[0,.2,.5]});sections.forEach(section=>observer.observe(section))}
+</script>
+</body>
+</html>
