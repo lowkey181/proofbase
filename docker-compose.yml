@@ -32,8 +32,10 @@ services:
     container_name: kb-elasticsearch
     environment:
       discovery.type: single-node
-      xpack.security.enabled: "false"
+      xpack.security.enabled: "true"
       xpack.security.http.ssl.enabled: "false"
+      xpack.security.transport.ssl.enabled: "false"
+      ELASTIC_PASSWORD: ${KB_ES_PASSWORD:-kb-es-password}
       ES_JAVA_OPTS: ${KB_ES_JAVA_OPTS:--Xms1g -Xmx1g}
       bootstrap.memory_lock: "true"
     ulimits:
@@ -44,11 +46,11 @@ services:
         soft: 65536
         hard: 65536
     ports:
-      - "${KB_ES_PORT:-9200}:9200"
+      - "127.0.0.1:${KB_ES_PORT:-9200}:9200"
     volumes:
       - esdata:/usr/share/elasticsearch/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -u elastic:$$ELASTIC_PASSWORD 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null || exit 1"]
       interval: 10s
       timeout: 10s
       retries: 30
@@ -113,8 +115,8 @@ services:
       KB_PG_USER: ${KB_PG_USER:-kb}
       KB_PG_PASSWORD: ${KB_PG_PASSWORD:-kb}
       KB_ES_URL: http://elasticsearch:9200
-      KB_ES_USER: ${KB_ES_USER:-}
-      KB_ES_PASSWORD: ${KB_ES_PASSWORD:-}
+      KB_ES_USER: ${KB_ES_USER:-elastic}
+      KB_ES_PASSWORD: ${KB_ES_PASSWORD:-kb-es-password}
       KB_NEO4J_URI: bolt://neo4j:7687
       KB_NEO4J_USER: neo4j
       KB_NEO4J_PASSWORD: ${KB_NEO4J_PASSWORD:-kbneo4j}

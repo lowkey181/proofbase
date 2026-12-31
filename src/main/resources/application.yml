@@ -56,7 +56,7 @@ management:
         enabled: ${KB_OTLP_ENABLED:false}
   health:
     redis:
-      enabled: false
+      enabled: true
 
 logging:
   config: classpath:logback-spring.xml
@@ -100,7 +100,7 @@ kb:
     max-tokens: 1024
     adjacent-blocks: 0
     semantic-threshold: 0.72
-    parent-child-enabled: false
+    parent-child-enabled: ${KB_PARENT_CHILD_ENABLED:true}
     min-chars: 8
   build:
     on-concurrency: reject
@@ -116,7 +116,7 @@ kb:
     poll-interval-ms: ${KB_OUTBOX_POLL_MS:1000}
     batch-size: 50
     enabled: true
-    patrol-auto-redrive: ${KB_PATROL_AUTO_REDRIVE:false}
+    patrol-auto-redrive: ${KB_PATROL_AUTO_REDRIVE:true}
     patrol-redrive-limit: 20
   retrieval:
     bm25-top-k: 50
@@ -124,13 +124,13 @@ kb:
     graph-top-k: 20
     fusion-k: 60
     rerank-top-n: 50
-    final-top-k: 5
+    final-top-k: ${KB_FINAL_TOP_K:5}
     path-timeout-ms: 2000
-    rewrite-enabled: ${KB_REWRITE_ENABLED:false}
-    hyde-enabled: ${KB_HYDE_ENABLED:false}
+    rewrite-enabled: ${KB_REWRITE_ENABLED:true}
+    hyde-enabled: ${KB_HYDE_ENABLED:true}
     contextual-rewrite-enabled: ${KB_CONTEXTUAL_REWRITE_ENABLED:true}
     insufficient-evidence-threshold: ${KB_INSUFFICIENT_EVIDENCE_THRESHOLD:0.35}
-    strict-model-check: false
+    strict-model-check: ${KB_STRICT_MODEL_CHECK:true}
     graph-expand-hops: 1
     max-query-length: 1000
     max-chunks-per-section: ${KB_MAX_CHUNKS_PER_SECTION:2}
@@ -145,10 +145,17 @@ kb:
     max-hops: 3
     eval-sample-size: 100
     confidence-threshold: 0.6
-    model-channel-enabled: false
+    model-channel-enabled: ${KB_GRAPH_MODEL_CHANNEL_ENABLED:true}
     sync-enabled: ${KB_GRAPH_SYNC_ENABLED:true}
+    # 图谱模型通道独立模型；provider 留空则回退到 kb.model.generation（问答模型）
+    model:
+      provider: ${KB_GRAPH_PROVIDER:}
+      name: ${KB_GRAPH_MODEL:}
+      version: ${KB_GRAPH_VERSION:1}
+      base-url: ${KB_GRAPH_BASE_URL:}
+      api-key: ${KB_GRAPH_API_KEY:}
   eval:
-    k: 10
+    k: ${KB_EVAL_K:5}
     default-set-version: v1
     format-retries: 2
     human-sample-ratio: 0.2

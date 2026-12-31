@@ -26,14 +26,21 @@ public class KbChatModel implements ChatModel {
     private final KbProperties.ModelProps props;
     private final ResilientCaller caller;
     private final com.example.kb.observability.MetricsService metrics;
+    private final String kind;
     private final Map<String, GenerationProvider.Output> usageByTrace = new ConcurrentHashMap<>();
 
     public KbChatModel(GenerationProvider provider, KbProperties.ModelProps props, ResilientCaller caller,
                        com.example.kb.observability.MetricsService metrics) {
+        this(provider, props, caller, metrics, "generation");
+    }
+
+    public KbChatModel(GenerationProvider provider, KbProperties.ModelProps props, ResilientCaller caller,
+                       com.example.kb.observability.MetricsService metrics, String kind) {
         this.provider = provider;
         this.props = props;
         this.caller = caller;
         this.metrics = metrics;
+        this.kind = kind == null || kind.isBlank() ? "generation" : kind;
     }
 
     public String modelTag() {
@@ -62,12 +69,12 @@ public class KbChatModel implements ChatModel {
         long start = System.nanoTime();
         GenerationProvider.Output output;
         try {
-            output = caller.call("generation", () -> provider.generate(req));
+            output = caller.call(kind, () -> provider.generate(req));
         } catch (RuntimeException e) {
             if (metrics != null) {
                 int estPrompt = com.example.kb.common.TextUtil.estimateTokens(req.systemPrompt())
                         + com.example.kb.common.TextUtil.estimateTokens(req.userPrompt());
-                metrics.recordModelCall("generation", modelTag(), false, Duration.ofNanos(System.nanoTime() - start),
+                metrics.recordModelCall(kind, modelTag(), false, Duration.ofNanos(System.nanoTime() - start),
                         estPrompt, 0, 0.0);
             }
             throw e;
@@ -77,7 +84,7 @@ public class KbChatModel implements ChatModel {
         if (metrics != null) {
             double cost = output.promptTokens() / 1000.0 * props.getPriceInputPer1k()
                     + output.completionTokens() / 1000.0 * props.getPriceOutputPer1k();
-            metrics.recordModelCall("generation", modelTag(), true, Duration.ofNanos(nanos), output.promptTokens(),
+            metrics.recordModelCall(kind, modelTag(), true, Duration.ofNanos(nanos), output.promptTokens(),
                     output.completionTokens(), cost);
         }
         return new ChatResponse(List.of(new Generation(new AssistantMessage(output.content()))));
@@ -106,7 +113,7 @@ public class KbChatModel implements ChatModel {
                 try {
                     // 流式响应从不重试，也不包整条流的超时（delta 可能已经发出去了）；
                     // HTTP 流超时由提供方按 kb.model.generation.stream-timeout 控制。
-                    caller.runStream("generation", () -> provider.stream(req, delta -> {
+                    caller.runStream(kind, () -> provider.stream(req, delta -> {
                         if (cancelled.get()) {
                             return;
                         }
@@ -120,7 +127,7 @@ public class KbChatModel implements ChatModel {
                             if (metrics != null) {
                                 double cost = output.promptTokens() / 1000.0 * props.getPriceInputPer1k()
                                         + output.completionTokens() / 1000.0 * props.getPriceOutputPer1k();
-                                metrics.recordModelCall("generation", modelTag(), true,
+                                metrics.recordModelCall(kind, modelTag(), true,
                                         Duration.ofNanos(System.nanoTime() - start), output.promptTokens(),
                                         output.completionTokens(), cost);
                             }

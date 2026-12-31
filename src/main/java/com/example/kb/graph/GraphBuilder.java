@@ -24,7 +24,7 @@ import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -90,13 +90,13 @@ public class GraphBuilder {
     private static final Logger log = LoggerFactory.getLogger(GraphBuilder.class);
 
     public GraphBuilder(EntityService entities, GraphRepository graphRepo, OpsRepository ops, OutboxService outbox,
-                        KbProperties props, ObjectProvider<KbChatModel> chatModelProvider) {
+                        KbProperties props, @Qualifier("graphChatModel") KbChatModel graphChatModel) {
         this.entities = entities;
         this.graphRepo = graphRepo;
         this.ops = ops;
         this.outbox = outbox;
         this.props = props;
-        this.chatModel = chatModelProvider == null ? null : chatModelProvider.getIfAvailable();
+        this.chatModel = graphChatModel;
     }
 
     public record GraphBuildResult(int entityCount, int relationCount, int pendingRelations, int reviewTasks,

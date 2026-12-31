@@ -96,7 +96,7 @@ cp .env.example .env    # 设置 KB_ADMIN_USER / KB_ADMIN_PASSWORD，生产环�
 ## 验证命令
 
 ```bash
-# 后端单测（37 个测试类）
+# 后端单测（46 个测试类）
 mvn -B test
 
 # 前端类型检查、单测与构建

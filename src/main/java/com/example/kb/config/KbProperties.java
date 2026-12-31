@@ -33,12 +33,28 @@ public class KbProperties {
     private Security security = new Security();
 
     public ModelProps model(String kind) {
+        if ("graph".equals(kind)) {
+            return graphModel();
+        }
         ModelProps p = model.get(kind);
         if (p == null) {
             throw new IllegalStateException("missing model config kb.model." + kind);
         }
         p.setKind(kind);
         return p;
+    }
+
+    /**
+     * 图谱模型通道使用的独立生成模型。kb.graph.model 未配置 provider 时回退到 kb.model.generation，
+     * 这样图谱抽取与问答可以分别使用不同模型（例如图谱用轻量模型、问答用高质量模型）。
+     */
+    public ModelProps graphModel() {
+        ModelProps g = graph.getModel();
+        if (g == null || g.getProvider() == null || g.getProvider().isBlank()) {
+            return model("generation");
+        }
+        g.setKind("graph");
+        return g;
     }
 
     public Store getStore() { return store; }
@@ -326,6 +342,8 @@ public class KbProperties {
         private double confidenceThreshold = 0.6;
         private boolean modelChannelEnabled = false;
         private boolean syncEnabled = true;
+        /** 图谱模型通道独立模型配置；provider 为空时回退到 kb.model.generation。 */
+        private ModelProps model = new ModelProps();
 
         public boolean isSyncEnabled() { return syncEnabled; }
         public void setSyncEnabled(boolean syncEnabled) { this.syncEnabled = syncEnabled; }
@@ -337,6 +355,8 @@ public class KbProperties {
         public void setConfidenceThreshold(double confidenceThreshold) { this.confidenceThreshold = confidenceThreshold; }
         public boolean isModelChannelEnabled() { return modelChannelEnabled; }
         public void setModelChannelEnabled(boolean modelChannelEnabled) { this.modelChannelEnabled = modelChannelEnabled; }
+        public ModelProps getModel() { return model; }
+        public void setModel(ModelProps model) { this.model = model; }
     }
 
     public static class ModelProps {
